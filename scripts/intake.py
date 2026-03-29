@@ -122,21 +122,45 @@ def load_clean_ids(clean_dir: Path) -> set[str]:
             if f.is_file() and f.suffix.lower() in IMAGE_EXTENSIONS}
 
 
-def update_manifest(originals_dir: Path, manifests_dir: Path) -> Path:
+def update_manifest(originals_dir: Path, manifests_dir: Path, new_files=None) -> Path:
+    """Rebuild the manifest, reusing existing checksums for unchanged files.
+
+    If new_files is provided, only those filenames get a fresh MD5.
+    All other files carry forward their checksum from the existing manifest.
+    Pass new_files=None to force a full re-checksum (used by validate --regen).
+    """
     manifests_dir.mkdir(parents=True, exist_ok=True)
     manifest_path = manifests_dir / "originals_manifest.csv"
+
+    # Load existing checksums to avoid re-hashing unchanged files
+    existing: dict[str, str] = {}
+    if manifest_path.exists():
+        with open(manifest_path, newline="", encoding="utf-8") as f:
+            for row in csv.DictReader(f):
+                if row.get("md5"):
+                    existing[row["filename"]] = row["md5"]
+
     profiled_ids = load_profiled_ids(PROFILES_CSV)
     metadata_ids = load_metadata_ids(METADATA_CSV)
     clean_ids = load_clean_ids(CLEAN_DIR)
     entries = []
+    recomputed = 0
+    reused = 0
     if originals_dir.exists():
         for f in sorted(originals_dir.iterdir()):
             if f.is_file() and f.suffix.lower() in IMAGE_EXTENSIONS:
                 gpp_no = f.stem
+                force_hash = new_files is None or f.name in new_files
+                if not force_hash and f.name in existing:
+                    checksum = existing[f.name]
+                    reused += 1
+                else:
+                    checksum = md5(f)
+                    recomputed += 1
                 entries.append({
                     "filename": f.name,
                     "path": str(f.relative_to(ONEDRIVE_ROOT)),
-                    "md5": md5(f),
+                    "md5": checksum,
                     "size_bytes": f.stat().st_size,
                     "profile_present": 1 if gpp_no in profiled_ids else 0,
                     "metadata_present": 1 if gpp_no in metadata_ids else 0,
@@ -149,7 +173,7 @@ def update_manifest(originals_dir: Path, manifests_dir: Path) -> Path:
         )
         writer.writeheader()
         writer.writerows(entries)
-    print(f"  Manifest written: {manifest_path} ({len(entries)} files)")
+    print(f"  Manifest written: {manifest_path} ({len(entries)} files, {recomputed} checksummed, {reused} reused)")
     return manifest_path
 
 
@@ -234,7 +258,7 @@ def intake(source_folder: Path, source_desc: str) -> None:
         registered += 1
 
     save_metadata(METADATA_CSV, rows, fieldnames)
-    update_manifest(ORIGINALS_DIR, MANIFESTS_DIR)
+    update_manifest(ORIGINALS_DIR, MANIFESTS_DIR, new_files=set(img.name for img in images))
 
     print(f"\nDone.  Registered: {registered}  Skipped: {skipped}  Errors: {len(errors)}")
     if errors:
