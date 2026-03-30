@@ -39,6 +39,7 @@ ALL_POT_FILES = {}  # pot_num_str -> [all Path images for that pot]
 IMG_HEIGHT = 480
 REJECTIONS = {}     # pot_num_str -> chosen filename or 'rejected'
 REJECTIONS_FILE = None
+ONLY_MODE = False   # True when --only is active
 
 # ── Index ─────────────────────────────────────────────────────────────────────
 
@@ -195,7 +196,7 @@ def render_pot(idx: int) -> str:
   <!-- Nav -->
   <div style="display:flex;gap:10px;align-items:center">
     {prev_btn}
-    <a href="{next_url}" style="{keep_style}text-decoration:none">Keep &#8594;</a>
+    <button onclick="keepAndNext()" style="{keep_style}">Keep &#8594;</button>
     <button onclick="rejectAndNext()" style="{rej_style}">Reject &#8594;</button>
     <span style="font-size:12px;color:#999;margin-left:8px">← → arrow keys &nbsp;|&nbsp; R = reject</span>
   </div>
@@ -204,6 +205,15 @@ def render_pot(idx: int) -> str:
     const nextUrl = "{next_url}";
     const potNum  = "{pot_num}";
     const prevUrl = "{prev_url_js}";
+    const selectedFile = "{selected_file}";
+
+    function keepAndNext() {{
+      fetch('/select_img', {{
+        method: 'POST',
+        headers: {{'Content-Type': 'application/json'}},
+        body: JSON.stringify({{pot: potNum, file: selectedFile}})
+      }}).then(() => window.location = nextUrl);
+    }}
 
     function selectImg(filename) {{
       fetch('/select_img', {{
@@ -230,7 +240,7 @@ def render_pot(idx: int) -> str:
     }}
 
     document.addEventListener('keydown', e => {{
-      if      (e.key === 'ArrowRight') window.location = nextUrl;
+      if      (e.key === 'ArrowRight') keepAndNext();
       else if (e.key === 'ArrowLeft' && prevUrl) window.location = prevUrl;
       else if (e.key === 'r' || e.key === 'R') rejectAndNext();
     }});
@@ -264,13 +274,16 @@ class Handler(BaseHTTPRequestHandler):
             if 'idx' in params:
                 idx = int(params['idx'][0])
             else:
-                # Resume from highest idx seen (max of all decided pot indices)
-                decided = {p for p, _ in POTS if REJECTIONS.get(p)}
-                if decided:
-                    last = max(i for i, (p, _) in enumerate(POTS) if p in decided)
-                    idx = min(last + 1, len(POTS) - 1)
-                else:
+                # For --only mode always start from 0; otherwise resume from last decided
+                if ONLY_MODE:
                     idx = 0
+                else:
+                    decided = {p for p, _ in POTS if REJECTIONS.get(p)}
+                    if decided:
+                        last = max(i for i, (p, _) in enumerate(POTS) if p in decided)
+                        idx = min(last + 1, len(POTS) - 1)
+                    else:
+                        idx = 0
             html = render_pot(idx).encode('utf-8')
             self.send_response(200)
             self.send_header('Content-Type', 'text/html; charset=utf-8')
@@ -370,13 +383,15 @@ def export(folder: Path):
 # ── Main ──────────────────────────────────────────────────────────────────────
 
 def main():
-    global FOLDER, POTS, ALL_POT_FILES, IMG_HEIGHT, REJECTIONS, REJECTIONS_FILE
+    global FOLDER, POTS, ALL_POT_FILES, IMG_HEIGHT, REJECTIONS, REJECTIONS_FILE, ONLY_MODE
 
     parser = argparse.ArgumentParser()
     parser.add_argument('folder', type=Path)
     parser.add_argument('--port', type=int, default=8766)
     parser.add_argument('--height', type=int, default=480)
     parser.add_argument('--export', action='store_true')
+    parser.add_argument('--only', nargs='+', metavar='POT_NUM',
+                        help='Review only these pot numbers')
     args = parser.parse_args()
 
     FOLDER = args.folder.resolve()
@@ -390,8 +405,23 @@ def main():
 
     IMG_HEIGHT = args.height
     print('Building index...')
-    POTS = build_index(FOLDER)
-    print(f'Found {len(POTS)} pots')
+    ONLY_MODE = bool(args.only)
+    if args.only:
+        # Bypass ranked_candidates.csv — scan folder directly for these pots
+        only_set = set(args.only)
+        pat_only = re.compile(r'pot_number(\d+)\.0_', re.IGNORECASE)
+        pots_only = {}
+        for f in sorted(FOLDER.iterdir()):
+            if not f.is_file(): continue
+            if f.suffix.lower() not in ('.jpg','.jpeg','.png','.tif','.tiff'): continue
+            m = pat_only.search(f.name)
+            if m and m.group(1) in only_set and m.group(1) not in pots_only:
+                pots_only[m.group(1)] = f
+        POTS = sorted(pots_only.items(), key=lambda x: x[0])
+        print(f'Filtered to {len(POTS)} pots (--only)')
+    else:
+        POTS = build_index(FOLDER)
+        print(f'Found {len(POTS)} pots')
 
     # Build all-images lookup for multi-view display
     pat_multi = re.compile(r'pot_number(\d+)\.0_url\.img_(\d+)', re.IGNORECASE)
