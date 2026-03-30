@@ -1,0 +1,11 @@
+# DINOv2 embedding cache — large binaries, regenerable
+data/dino_cache/
+
+# macOS
+.DS_Store
+scripts/.DS_Store
+
+# Python
+scripts/__pycache__/
+__pycache__/
+*.pyc
