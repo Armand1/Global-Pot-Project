@@ -1,0 +1,928 @@
+region,shape,century,n_pots,n_profiled,pct_profiled
+athens,lekythos,5th c. BCE,5356,4111,76.8
+athens,amphora,6th c. BCE,3343,2039,61
+athens,amphora,5th c. BCE,2295,1294,56.4
+athens,cup,5th c. BCE,1256,0,0
+athens,cup,6th c. BCE,1241,1,0.1
+athens,pelike,5th c. BCE,1171,580,49.5
+athens,krater,5th c. BCE,990,546,55.2
+south_apulia,pelike,4th c. BCE,733,369,50.3
+athens,oinochoe,5th c. BCE,704,393,55.8
+athens,hydria,5th c. BCE,668,470,70.4
+athens,skyphos,5th c. BCE,653,0,0
+peloponnese_corinth,aryballos,6th c. BCE,582,239,41.1
+south_apulia,krater,4th c. BCE,559,366,65.5
+athens,lekythos,4th c. BCE,547,371,67.8
+athens,lekythos,6th c. BCE,528,408,77.3
+peloponnese_corinth,aryballos,7th c. BCE,498,251,50.4
+athens,hydria,6th c. BCE,473,349,73.8
+athens,amphora,8th c. BCE,464,231,49.8
+athens,krater,4th c. BCE,453,277,61.1
+athens,pelike,4th c. BCE,446,219,49.1
+south_apulia,oinochoe,4th c. BCE,416,243,58.4
+peloponnese_corinth,alabastron,6th c. BCE,365,180,49.3
+south_apulia,skyphos,4th c. BCE,363,1,0.3
+south_apulia,lekythos,4th c. BCE,303,207,68.3
+athens,chous,5th c. BCE,287,0,0
+athens,oinochoe,8th c. BCE,278,156,56.1
+athens,oinochoe,6th c. BCE,269,165,61.3
+athens,stamnos,5th c. BCE,263,166,63.1
+attica,lekythos,5th c. BCE,262,0,0
+south_apulia,amphora,4th c. BCE,260,131,50.4
+athens,alabastron,5th c. BCE,259,179,69.1
+athens,cup,8th c. BCE,232,0,0
+peloponnese_corinth,alabastron,7th c. BCE,222,127,57.2
+na,lekythos,5th c. BCE,197,177,89.8
+athens,pyxis,8th c. BCE,194,0,0
+athens,skyphos,6th c. BCE,194,0,0
+athens,olpe,5th c. BCE,189,162,85.7
+peloponnese_corinth,pyxis,6th c. BCE,165,0,0
+south_apulia,hydria,4th c. BCE,156,125,80.1
+athens,krater,6th c. BCE,153,90,58.8
+peloponnese_corinth,oinochoe,6th c. BCE,145,46,31.7
+south,oinochoe,na,142,83,58.5
+peloponnese_corinth,skyphos,6th c. BCE,141,0,0
+athens,hydria,4th c. BCE,133,96,72.2
+boeotia,cup,na,132,0,0
+athens,chous,4th c. BCE,131,0,0
+south_apulia,kantharos,4th c. BCE,130,0,0
+boeotia,kantharos,na,128,0,0
+athens,pyxis,5th c. BCE,128,0,0
+east_aegean_asia_minor_ionia_miletus,amphora,6th c. BCE,120,61,50.8
+south_apulia,cup,4th c. BCE,117,0,0
+athens,oinochoe,4th c. BCE,113,65,57.5
+south_campania,amphora,na,111,111,100
+south_apulia,epichysis,4th c. BCE,101,0,0
+na,amphora,6th c. BCE,100,93,93
+athens,pitcher,8th c. BCE,100,58,58
+athens,olpe,6th c. BCE,94,74,78.7
+na,amphora,5th c. BCE,92,85,92.4
+south_apulia,chous,4th c. BCE,92,0,0
+peloponnese_corinth,amphoriskos,6th c. BCE,89,44,49.4
+athens,loutrophoros,5th c. BCE,88,42,47.7
+south_apulia,mug,4th c. BCE,86,0,0
+south_lucania,krater,4th c. BCE,84,48,57.1
+peloponnese_corinth,aryballos,na,84,23,27.4
+south,lekythos,na,84,52,61.9
+athens,cup,na,84,0,0
+athens,cup,4th c. BCE,84,0,0
+athens,kantharos,5th c. BCE,84,0,0
+athens,mastoid,5th c. BCE,84,0,0
+east_aegean_asia_minor,cup,na,81,0,0
+athens,amphora,4th c. BCE,79,40,50.6
+athens,tankard,8th c. BCE,79,0,0
+athens,kyathos,5th c. BCE,79,0,0
+south_campania,amphora,4th c. BCE,76,68,89.5
+athens,kantharos,8th c. BCE,74,0,0
+south_apulia,oinochoe,na,72,30,41.7
+south,krater,na,69,37,53.6
+athens,bowl,8th c. BCE,69,0,0
+south_campania,hydria,na,68,65,95.6
+south,cup,na,68,0,0
+athens,mug,5th c. BCE,62,0,0
+south_lucania,amphora,4th c. BCE,61,30,49.2
+boeotia,pyxis,na,58,0,0
+south_apulia,lekanis,4th c. BCE,58,0,0
+south_apulia,askos,4th c. BCE,57,0,0
+athens,skyphos,4th c. BCE,52,0,0
+east_aegean_asia_minor,oinochoe,na,51,33,64.7
+athens,pyxis,6th c. BCE,51,0,0
+south_campania,hydria,4th c. BCE,50,45,90
+athens,skyphos,na,50,0,0
+peloponnese_corinth,pyxis,7th c. BCE,49,0,0
+athens,skyphos,8th c. BCE,49,0,0
+east_aegean_asia_minor,amphora,6th c. BCE,48,24,50
+athens,amphora,10th c. BCE,48,24,50
+south,amphora,na,48,30,62.5
+athens,askos,4th c. BCE,46,0,0
+peloponnese_corinth,plemochoe,6th c. BCE,45,0,0
+south_apulia,bowl,na,45,0,0
+south,skyphos,na,44,0,0
+peloponnese_corinth,oinochoe,7th c. BCE,42,13,31
+east_aegean_asia_minor,oinochoe,8th c. BCE,42,27,64.3
+south_apulia,lebes,4th c. BCE,42,0,0
+peloponnese_corinth,kotyle,6th c. BCE,42,0,0
+south_apulia,plate,4th c. BCE,42,0,0
+south_lucania,pelike,4th c. BCE,41,20,48.8
+athens,pelike,6th c. BCE,41,21,51.2
+south_apulia,pyxis,4th c. BCE,41,0,0
+peloponnese_corinth,kotyle,7th c. BCE,41,0,0
+athens,bowl,na,41,0,0
+boeotia,skyphos,na,40,0,0
+peloponnese_corinth,cup,6th c. BCE,39,0,0
+south_apulia,alabastron,4th c. BCE,39,26,66.7
+athens,pyxis,4th c. BCE,39,0,0
+na,hydria,3rd c. BCE,39,31,79.5
+south_lucania,hydria,4th c. BCE,38,20,52.6
+na,lekythos,6th c. BCE,37,29,78.4
+na,amphora,2nd c. BCE,37,36,97.3
+south_lucania,skyphos,4th c. BCE,37,0,0
+south_apulia,kantharos,na,37,0,0
+south,kantharos,na,37,0,0
+athens,lebes,5th c. BCE,37,0,0
+na,oinochoe,5th c. BCE,36,25,69.4
+athens,lekythos,na,35,11,31.4
+peloponnese_corinth,olpe,7th c. BCE,35,26,74.3
+south_apulia,phiale,4th c. BCE,35,0,0
+na,hydria,5th c. BCE,34,28,82.4
+athens,askos,5th c. BCE,34,0,0
+athens,jug,8th c. BCE,34,0,0
+na,krater,22th c. BCE,34,18,52.9
+athens,lekanis,4th c. BCE,34,0,0
+na,lekythos,na,34,0,0
+peloponnese_corinth,kotyle,8th c. BCE,33,0,0
+peloponnese_sparta,cup,na,33,0,0
+attica,lekythos,6th c. BCE,32,0,0
+na,lekythos,4th c. BCE,32,20,62.5
+na,krater,5th c. BCE,32,25,78.1
+na,amphora,na,31,31,100
+peloponnese_sparta,krater,na,31,18,58.1
+athens,krater,8th c. BCE,30,14,46.7
+peloponnese_corinth,aryballos,8th c. BCE,30,16,53.3
+south,jug,na,30,0,0
+south_lucania,nestoris,4th c. BCE,29,15,51.7
+athens,amphora,7th c. BCE,29,14,48.3
+peloponnese_corinth,skyphos,8th c. BCE,29,0,0
+south,askos,na,29,0,0
+south_apulia,cup,na,29,0,0
+south,bowl,na,29,0,0
+east_aegean_asia_minor_ionia,cup,na,29,0,0
+south_campania,lekythos,4th c. BCE,29,0,0
+peloponnese_corinth,amphora,6th c. BCE,28,13,46.4
+peloponnese_corinth,krater,6th c. BCE,28,12,42.9
+south_calabria,amphora,6th c. BCE,28,20,71.4
+na,amphora,4th c. BCE,27,27,100
+east_aegean_asia_minor,lydion,na,27,0,0
+peloponnese_corinth,lekythos,6th c. BCE,27,16,59.3
+athens,kantharos,4th c. BCE,27,0,0
+athens,lekanis,6th c. BCE,27,0,0
+corinth,aryballos,6th c. BCE,27,0,0
+na,oinochoe,4th c. BCE,27,12,44.4
+athens,plemochoe,6th c. BCE,26,0,0
+peloponnese_corinth,skyphos,7th c. BCE,26,0,0
+south_campania_paestum,krater,4th c. BCE,25,18,72
+south_apulia,loutrophoros,4th c. BCE,24,12,50
+peloponnese_corinth,alabastron,na,24,7,29.2
+athens,oinochoe,7th c. BCE,24,13,54.2
+athens,hydria,8th c. BCE,24,16,66.7
+east_aegean_asia_minor,aryballos,na,24,12,50
+athens,psykter,5th c. BCE,24,16,66.7
+na,hydria,6th c. BCE,23,20,87
+south_lucania,lekythos,4th c. BCE,23,20,87
+east_aegean_asia_minor,bowl,na,23,0,0
+na,skyphos,5th c. BCE,23,16,69.6
+athens,mug,8th c. BCE,22,0,0
+athens,pyxis,na,21,0,0
+boeotia,bowl,na,21,0,0
+south_apulia,olpe,4th c. BCE,21,17,81
+south_apulia,skyphos,na,21,0,0
+athens,stamnos,6th c. BCE,21,16,76.2
+na,skyphos,4th c. BCE,21,16,76.2
+na,pelike,5th c. BCE,20,19,95
+boeotia,alabastron,6th c. BCE,20,17,85
+boeotia,lekanis,na,20,0,0
+na,hydria,4th c. BCE,20,19,95
+na,krater,4th c. BCE,20,12,60
+south_apulia,nestoris,4th c. BCE,19,10,52.6
+athens,kantharos,na,19,0,0
+boeotia,oinochoe,8th c. BCE,19,13,68.4
+athens,lekanis,5th c. BCE,19,0,0
+athens,plemochoe,5th c. BCE,19,0,0
+peloponnese_corinth,oinochoe,8th c. BCE,19,11,57.9
+athens,kyathos,6th c. BCE,19,0,0
+south_campania,bowl,2nd c. BCE,19,0,0
+corinth,aryballos,7th c. BCE,19,0,0
+na,aryballos,7th c. BCE,19,12,63.2
+south,hydria,na,18,7,38.9
+na,pelike,3rd c. BCE,18,18,100
+south_apulia,lekythos,na,18,11,61.1
+south,dish,na,18,0,0
+east_aegean_asia_minor,alabastron,na,18,13,72.2
+na,amphora,8th c. BCE,17,17,100
+athens,lebes,4th c. BCE,17,0,0
+south_apulia,askos,na,17,0,0
+south_apulia,krater,na,17,6,35.3
+south,mug,na,17,0,0
+attica,lekythos,4th c. BCE,17,0,0
+athens,alabastron,4th c. BCE,16,11,68.8
+south,lebes,na,16,0,0
+south,lekythos,4th c. BCE,16,6,37.5
+athens,kantharos,3rd c. BCE,16,0,0
+cyclades,oinochoe,na,16,4,25
+east_aegean_asia_minor,kantharos,na,16,0,0
+corinth,alabastron,6th c. BCE,16,0,0
+na,oinochoe,6th c. BCE,16,13,81.2
+na,pelike,4th c. BCE,15,12,80
+east_aegean_asia_minor,jug,na,15,0,0
+na,flask,14th c. BCE,15,4,26.7
+na,alabastron,13th c. BCE,15,3,20
+na,jar,13th c. BCE,15,15,100
+na,amphora,3rd c. BCE,14,14,100
+south,lekanis,na,14,0,0
+athens,lekythos,8th c. BCE,14,5,35.7
+athens,kalathos,8th c. BCE,14,0,0
+athens,mastoid,6th c. BCE,14,0,0
+east_aegean_asia_minor,pithos,na,14,0,0
+athens,kantharos,6th c. BCE,14,0,0
+attica,alabastron,5th c. BCE,14,0,0
+corinth,alabastron,7th c. BCE,14,0,0
+boeotia,amphora,na,13,8,61.5
+south,pelike,na,13,8,61.5
+athens,lekythos,10th c. BCE,13,8,61.5
+peloponnese_corinth,pyxis,na,13,0,0
+athens,amphoriskos,5th c. BCE,13,11,84.6
+south_campania,bowl,na,13,0,0
+south,olpe,na,13,8,61.5
+crete,bowl,na,13,0,0
+east_aegean_asia_minor,amphora,5th c. BCE,12,6,50
+na,amphora,7th c. BCE,12,12,100
+south_lucania,krater,5th c. BCE,12,6,50
+boeotia,krater,5th c. BCE,12,3,25
+athens,amphoriskos,4th c. BCE,12,7,58.3
+peloponnese_corinth,olpe,6th c. BCE,12,10,83.3
+south_apulia,kalathos,na,12,0,0
+crete,oinochoe,na,12,4,33.3
+south_campania,pelike,4th c. BCE,11,9,81.8
+cyclades,amphora,na,11,6,54.5
+south_apulia,bowl,4th c. BCE,11,0,0
+athens,dish,na,11,0,0
+south_lucania,lebes,4th c. BCE,11,0,0
+na,alabastron,22th c. BCE,11,2,18.2
+south,alabastron,na,11,9,81.8
+athens,dish,5th c. BCE,11,0,0
+east_aegean_asia_minor_ionia_miletus,amphora,5th c. BCE,10,5,50
+south_campania,amphora,5th c. BCE,10,10,100
+boeotia,amphora,7th c. BCE,10,5,50
+athens,loutrophoros,6th c. BCE,10,5,50
+athens,alabastron,6th c. BCE,10,8,80
+athens,lekanis,na,10,0,0
+cyclades_thera,amphora,8th c. BCE,10,10,100
+south_apulia,lekanis,na,10,0,0
+south_lucania,oinochoe,4th c. BCE,10,7,70
+south,pyxis,na,10,0,0
+athens,aryballos,6th c. BCE,10,6,60
+athens,psykter,6th c. BCE,10,7,70
+athens,cup,10th c. BCE,10,0,0
+na,aryballos,6th c. BCE,10,4,40
+na,jar,14th c. BCE,10,7,70
+east_aegean_asia_minor,amphora,na,9,4,44.4
+south_apulia,nestoris,na,9,3,33.3
+no data,stamnos,na,9,9,100
+na,amphoriskos,6th c. BCE,9,8,88.9
+boeotia,jug,na,9,0,0
+athens,bowl,4th c. BCE,9,0,0
+south_sicily,pyxis,4th c. BCE,9,0,0
+peloponnese_corinth,oinochoe,na,9,3,33.3
+south_calabria,cup,na,9,0,0
+boeotia,oinochoe,na,9,5,55.6
+south,epichysis,na,9,0,0
+peloponnese_corinth,vase,6th c. BCE,9,0,0
+athens,askos,na,9,0,0
+east_aegean_asia_minor,skyphos,na,9,0,0
+athens,aryballos,5th c. BCE,9,5,55.6
+athens,aryballos,8th c. BCE,9,6,66.7
+south_campania,cup,2nd c. BCE,9,0,0
+na,alabastron,6th c. BCE,9,4,44.4
+na,krater,6th c. BCE,9,7,77.8
+na,kantharos,4th c. BCE,9,6,66.7
+east_aegean_asia_minor_ionia_miletus,amphoriskos,6th c. BCE,8,4,50
+east_aegean_asia_minor_ionia,amphora,6th c. BCE,8,5,62.5
+no data,amphora,na,8,8,100
+south_campania,pelike,na,8,8,100
+athens,loutrophoros,4th c. BCE,8,4,50
+na,amphoriskos,4th c. BCE,8,6,75
+athens,oinochoe,na,8,1,12.5
+south_apulia,lebes,na,8,0,0
+megara,bowl,na,8,0,0
+peloponnese_corinth,hydria,6th c. BCE,8,7,87.5
+crete,mug,na,8,0,0
+peloponnese_corinth,kalathos,6th c. BCE,8,0,0
+na,alabastron,5th c. BCE,8,5,62.5
+na,alabastron,14th c. BCE,8,4,50
+na,oinochoe,8th c. BCE,8,8,100
+na,stamnos,5th c. BCE,8,7,87.5
+athens,amphora,na,7,3,42.9
+na,kados,7th c. BCE,7,7,100
+na,pelike,2nd c. BCE,7,7,100
+na,kados,5th c. BCE,7,7,100
+south_sicily,lekanis,4th c. BCE,7,0,0
+athens,hydria,7th c. BCE,7,5,71.4
+east_aegean_asia_minor,lekythos,na,7,5,71.4
+south,chalice,na,7,0,0
+boeotia,plemochoe,na,7,0,0
+athens,amphoriskos,6th c. BCE,7,2,28.6
+peloponnese_corinth,lekanis,6th c. BCE,7,0,0
+south_apulia,olla,na,7,3,42.9
+athens,oinochoe,10th c. BCE,7,6,85.7
+crete,cup,na,7,0,0
+crete,jug,na,7,0,0
+south_apulia,chous,na,7,0,0
+ionia,bottle,6th c. BCE,7,0,0
+na,alabastron,7th c. BCE,7,4,57.1
+na,kyathos,6th c. BCE,7,2,28.6
+na,oinochoe,7th c. BCE,7,4,57.1
+east_aegean_asia_minor_ionia_clazomenae,amphora,6th c. BCE,6,3,50
+euboea_euboea,amphora,6th c. BCE,6,3,50
+athens,amphora,2nd c. BCE,6,3,50
+peloponnese_corinth,amphora,7th c. BCE,6,4,66.7
+east_aegean_asia_minor_ionia,amphora,5th c. BCE,6,3,50
+euboea_euboea,amphora,na,6,3,50
+athens,amphora,1st c. BCE,6,3,50
+east_aegean_asia_minor,dish,na,6,0,0
+athens,mug,na,6,0,0
+east_aegean_asia_minor,pyxis,na,6,0,0
+athens,krater,7th c. BCE,6,4,66.7
+boeotia,krater,8th c. BCE,6,5,83.3
+peloponnese_corinth,lekanis,7th c. BCE,6,0,0
+south_apulia,kyathos,4th c. BCE,6,0,0
+cyclades,amphora,8th c. BCE,6,6,100
+south_campania_paestum,oinochoe,4th c. BCE,6,5,83.3
+athens,phiale,5th c. BCE,6,0,0
+boeotia,mug,na,6,0,0
+crete,pithos,na,6,0,0
+east_aegean_asia_minor,stamnos,na,6,4,66.7
+crete,hydria,na,6,1,16.7
+peloponnese_sparta,aryballos,na,6,0,0
+peloponnese_argos,oinochoe,na,6,1,16.7
+peloponnese_corinth,jug,6th c. BCE,6,0,0
+na,bottle,4th c. BCE,6,4,66.7
+na,lebes,5th c. BCE,6,3,50
+na,vase,5th c. BCE,6,4,66.7
+na,kantharos,5th c. BCE,6,3,50
+crete,aryballos,na,5,2,40
+cyclades,oinochoe,8th c. BCE,5,2,40
+euboea_euboea,lekythos,na,5,4,80
+boeotia,aryballos,na,5,3,60
+south_calabria,oinochoe,6th c. BCE,5,5,100
+east_aegean_asia_minor_lydia,lydion,na,5,0,0
+crete,hydria,1st c. BCE,5,2,40
+south,kernos,na,5,0,0
+south_calabria,hydria,6th c. BCE,5,3,60
+peloponnese_corinth,lekythos,7th c. BCE,5,4,80
+south,chous,na,5,0,0
+south,stamnos,na,5,2,40
+peloponnese_corinth,skyphos,na,5,0,0
+south_apulia,stamnos,4th c. BCE,5,4,80
+south_campania_paestum,lekythos,4th c. BCE,5,5,100
+east_aegean_asia_minor,krater,8th c. BCE,5,4,80
+cyclades,krater,8th c. BCE,5,5,100
+athens,kotyle,8th c. BCE,5,0,0
+south_campania,skyphos,4th c. BCE,5,0,0
+south_apulia,pyxis,na,5,0,0
+south_sicily,skyphos,na,5,0,0
+athens,amphoriskos,8th c. BCE,5,2,40
+boeotia,kalathos,na,5,0,0
+south,lydion,na,5,0,0
+south_apulia,jug,4th c. BCE,5,0,0
+peloponnese_sparta,kantharos,na,5,0,0
+athens,lebes,6th c. BCE,5,0,0
+south_campania_paestum,krater,na,5,2,40
+peloponnese_argos,krater,8th c. BCE,5,5,100
+peloponnese_corinth,phiale,6th c. BCE,5,0,0
+peloponnese_corinth,pyxis,8th c. BCE,5,0,0
+south,lekythos,3rd c. BCE,5,0,0
+na,pyxis,6th c. BCE,5,1,20
+na,skyphos,8th c. BCE,5,5,100
+na,loutrophoros,4th c. BCE,5,4,80
+na,olpe,6th c. BCE,5,5,100
+na,pyxis,5th c. BCE,5,2,40
+na,tankard,8th c. BCE,5,5,100
+south,hydria,5th c. BCE,4,2,50
+cyclades_thera,amphora,na,4,2,50
+euboea_euboea,hydria,6th c. BCE,4,2,50
+east_aegean_asia_minor,amphora,9th c. BCE,4,2,50
+east_aegean_asia_minor,amphora,8th c. BCE,4,2,50
+boeotia,amphora,7th c. CE,4,2,50
+megara,amphora,3rd c. BCE,4,2,50
+athens,pelike,na,4,2,50
+boeotia,hydria,7th c. BCE,4,2,50
+athens,amphora,11th c. BCE,4,2,50
+cyclades_thera,amphora,7th c. BCE,4,2,50
+peloponnese_corinth,pelike,5th c. BCE,4,2,50
+na,pelike,6th c. BCE,4,3,75
+na,kados,6th c. BCE,4,4,100
+peloponnese_corinth,cup,na,4,0,0
+peloponnese_corinth,cup,7th c. BCE,4,0,0
+boeotia,lekythos,na,4,1,25
+south_sicily,lebes,4th c. BCE,4,0,0
+south_sicily,lekythos,4th c. BCE,4,4,100
+athens,chalice,4th c. BCE,4,0,0
+south,amphoriskos,na,4,4,100
+south_campania,cup,4th c. BCE,4,0,0
+peloponnese_corinth,kotyle,na,4,0,0
+athens,chalice,5th c. BCE,4,0,0
+boeotia,oinochoe,6th c. BCE,4,2,50
+south_apulia,hydria,na,4,4,100
+cyclades,pyxis,na,4,0,0
+east_aegean_asia_minor_chios,chalice,na,4,0,0
+peloponnese_corinth,plemochoe,7th c. BCE,4,0,0
+cyclades_thera,krater,8th c. BCE,4,1,25
+cyclades,kernos,na,4,0,0
+cyclades,skyphos,na,4,0,0
+south_lucania,oinochoe,8th c. BCE,4,4,100
+athens,bowl,5th c. BCE,4,0,0
+athens,cup,7th c. BCE,4,0,0
+athens,dish,6th c. BCE,4,0,0
+athens,lydion,6th c. BCE,4,0,0
+peloponnese_corinth,cup,8th c. BCE,4,0,0
+crete,krater,na,4,2,50
+peloponnese_sparta,jug,na,4,0,0
+athens,kotyle,7th c. BCE,4,0,0
+athens,flask,8th c. BCE,4,1,25
+south_apulia,dish,4th c. BCE,4,0,0
+corinth,lekythos,6th c. BCE,4,0,0
+na,pyxis,12th c. BCE,4,0,0
+na,bottle,na,4,1,25
+attica,askos,5th c. BCE,4,0,0
+na,vase,13th c. BCE,4,3,75
+na,vase,14th c. BCE,4,4,100
+na,krater,8th c. BCE,4,4,100
+na,cup,6th c. BCE,4,2,50
+na,epichysis,4th c. BCE,4,0,0
+na,loutrophoros,6th c. BCE,4,1,25
+na,vase,6th c. BCE,4,4,100
+na,jar,6th c. BCE,4,3,75
+na,oinochoe,9th c. BCE,4,4,100
+central,amphora,6th c. BCE,3,3,100
+boeotia,amphora,8th c. BCE,3,2,66.7
+na,amphora,9th c. BCE,3,3,100
+na,unguentarium,3rd c. BCE,3,3,100
+na,amphoriskos,5th c. BCE,3,3,100
+crete,pyxis,na,3,0,0
+cyclades_thera,oinochoe,8th c. BCE,3,1,33.3
+south_apulia,epichysis,na,3,0,0
+south_sicily,alabastron,4th c. BCE,3,2,66.7
+south_sicily,krater,4th c. BCE,3,2,66.7
+south_sicily,krater,na,3,0,0
+peloponnese_corinth,bowl,6th c. BCE,3,0,0
+peloponnese_corinth,krater,7th c. BCE,3,1,33.3
+south_apulia,amphora,na,3,3,100
+athens,chalice,8th c. BCE,3,0,0
+athens,chous,na,3,0,0
+boeotia,phiale,na,3,0,0
+south_campania,plate,4th c. BCE,3,0,0
+athens,krater,10th c. BCE,3,0,0
+south,plate,na,3,0,0
+peloponnese_corinth,stamnos,6th c. BCE,3,2,66.7
+peloponnese_corinth,plemochoe,na,3,0,0
+south_sicily,lekythos,na,3,2,66.7
+athens,phiale,na,3,0,0
+boeotia,aryballos,6th c. BCE,3,3,100
+euboea_euboea,lekanis,na,3,0,0
+east_aegean_asia_minor_samos,lekythos,na,3,2,66.7
+south_lucania,cup,4th c. BCE,3,0,0
+athens,oinochoe,3rd c. BCE,3,1,33.3
+boeotia,lekythos,5th c. BCE,3,3,100
+south_campania,lekanis,4th c. BCE,3,0,0
+south_apulia,aryballos,4th c. BCE,3,3,100
+cyclades_thera,skyphos,na,3,0,0
+south_apulia,mug,na,3,0,0
+athens,pyxis,10th c. BCE,3,0,0
+south,flask,na,3,3,100
+euboea_euboea,pyxis,na,3,0,0
+crete,lekythos,na,3,2,66.7
+east_aegean_asia_minor,askos,na,3,0,0
+south_apulia,pitcher,4th c. BCE,3,3,100
+south_calabria,krater,6th c. BCE,3,1,33.3
+athens,kalathos,6th c. BCE,3,0,0
+athens,aryballos,4th c. BCE,3,3,100
+peloponnese_argos,krater,na,3,0,0
+east_aegean_asia_minor,non_vessel,na,3,0,0
+crete,amphora,na,3,1,33.3
+south,jar,na,3,0,0
+south,vase,na,3,1,33.3
+south,olla,na,3,3,100
+south,skyphos,5th c. BCE,3,0,0
+peloponnese_argos,alabastron,na,3,1,33.3
+athens,bowl,3rd c. BCE,3,0,0
+south,aryballos,na,3,1,33.3
+south_sicily,oinochoe,na,3,1,33.3
+peloponnese_corinth,jug,7th c. BCE,3,0,0
+athens,jug,4th c. BCE,3,0,0
+south_sicily,jug,na,3,0,0
+east_aegean_asia_minor,lekythos,8th c. BCE,3,2,66.7
+boeotia,stamnos,na,3,1,33.3
+attica,alabastron,6th c. BCE,3,0,0
+south_egnatia,alabastron,3rd c. BCE,3,0,0
+south_apulia,bottle,4th c. BCE,3,0,0
+na,askos,na,3,0,0
+east_greece,alabastron,7th c. BCE,3,0,0
+corinth,bottle,6th c. BCE,3,0,0
+na,flask,13th c. BCE,3,1,33.3
+na,oinochoe,3rd c. BCE,3,3,100
+na,lebes,4th c. BCE,3,1,33.3
+na,olpe,7th c. BCE,3,2,66.7
+na,olpe,5th c. BCE,3,3,100
+na,non_vessel,5th c. BCE,3,3,100
+na,kantharos,7th c. BCE,3,3,100
+na,guttus,4th c. BCE,3,0,0
+na,situla,4th c. BCE,3,0,0
+na,vase,4th c. BCE,3,2,66.7
+central,amphora,5th c. BCE,2,2,100
+east_aegean_asia_minor,hydria,7th c. BCE,2,1,50
+south_apulia,nestoris,6th c. BCE,2,1,50
+peloponnese_sparta,amphora,6th c. BCE,2,1,50
+south_lucania,amphora,5th c. BCE,2,1,50
+south,hydria,4th c. BCE,2,1,50
+boeotia,amphoriskos,7th c. BCE,2,1,50
+east_aegean_asia_minor,amphoriskos,6th c. BCE,2,1,50
+peloponnese_corinth,amphoriskos,8th c. BCE,2,1,50
+aegina,amphora,na,2,1,50
+south_campania,nestoris,na,2,2,100
+boeotia,amphora,6th c. BCE,2,1,50
+boeotia,hydria,5th c. BCE,2,1,50
+boeotia,hydria,na,2,1,50
+east_aegean_asia_minor_ionia_clazomenae,hydria,6th c. BCE,2,1,50
+south_sicily,amphora,4th c. BCE,2,1,50
+south_sicily,pelike,4th c. BCE,2,1,50
+east_aegean_asia_minor,hydria,6th c. BCE,2,1,50
+peloponnese_corinth,pelike,6th c. BCE,2,1,50
+no data,amphora,11th c. BCE,2,2,100
+south_sicily,amphoriskos,4th c. BCE,2,1,50
+south_sicily,amphoriskos,na,2,1,50
+south_sicily,hydria,na,2,1,50
+boeotia,amphoriskos,6th c. BCE,2,1,50
+south_apulia_canosa,amphora,3rd c. BCE,2,2,100
+euboea_euboea,hydria,7th c. BCE,2,1,50
+east_aegean_asia_minor_samos,hydria,6th c. BCE,2,1,50
+east_aegean_asia_minor_samos,amphora,6th c. BCE,2,1,50
+no data,vase,na,2,1,50
+na,hydria,8th c. BCE,2,2,100
+na,amphora,1st c. BCE,2,2,100
+na,amphora,10th c. BCE,2,2,100
+na,jug,5th c. BCE,2,2,100
+south_apulia,stamnos,na,2,1,50
+east_aegean_asia_minor_ionia_miletus,oinochoe,6th c. BCE,2,1,50
+south,kotyle,na,2,0,0
+north_arrezo,cup,na,2,0,0
+south_campania,lebes,4th c. BCE,2,0,0
+south_sicily,pyxis,na,2,0,0
+east_aegean_asia_minor,mug,na,2,0,0
+east_aegean_asia_minor,lebes,na,2,0,0
+south_campania_paestum,lekythos,na,2,1,50
+boeotia,vase,na,2,0,0
+boeotia,stamnos,8th c. BCE,2,1,50
+boeotia,lebes,na,2,0,0
+athens,chalice,na,2,0,0
+south_apulia,amphoriskos,4th c. BCE,2,1,50
+south_apulia,vase,4th c. BCE,2,1,50
+south_campania,cup,na,2,0,0
+boeotia,askos,na,2,0,0
+east_aegean_asia_minor_ionia_clazomenae,oinochoe,na,2,1,50
+thessaly,pyxis,na,2,0,0
+east_aegean_asia_minor_samos,lydion,na,2,0,0
+crete,kernos,na,2,0,0
+south_sicily,cup,na,2,0,0
+south_apulia,plate,na,2,0,0
+aegina,alabastron,22th c. BCE,2,0,0
+south_lucania,chous,4th c. BCE,2,0,0
+cyclades,flask,na,2,2,100
+peloponnese_corinth,mastoid,6th c. BCE,2,0,0
+na,hydria,na,2,2,100
+athens,krater,na,2,0,0
+cyclades,cup,na,2,0,0
+boeotia,lekythos,6th c. BCE,2,1,50
+athens,hydria,na,2,0,0
+south_apulia,dish,na,2,0,0
+south_apulia,kyathos,na,2,0,0
+east_aegean_asia_minor,jar,na,2,0,0
+boeotia,lekythos,8th c. BCE,2,0,0
+athens,phiale,6th c. BCE,2,0,0
+east_aegean_asia_minor,flask,na,2,1,50
+south_campania,kantharos,na,2,0,0
+athens,mug,4th c. BCE,2,0,0
+thessaly,amphora,8th c. BCE,2,2,100
+peloponnese_sparta,cup,6th c. BCE,2,0,0
+athens,olpe,4th c. BCE,2,2,100
+athens,chalice,6th c. BCE,2,0,0
+athens,chous,6th c. BCE,2,0,0
+athens,bowl,6th c. BCE,2,0,0
+south_campania,chous,4th c. BCE,2,0,0
+peloponnese_corinth,kalathos,7th c. BCE,2,0,0
+athens,aryballos,7th c. BCE,2,2,100
+athens,dish,8th c. BCE,2,0,0
+crete,flask,na,2,1,50
+crete,rhyton,na,2,0,0
+east_aegean_asia_minor,flask,8th c. BCE,2,1,50
+east_aegean_asia_minor,krater,na,2,0,0
+south_campania,lekanis,2nd c. BCE,2,0,0
+south_campania,jar,2nd c. BCE,2,0,0
+peloponnese_corinth,lekanis,8th c. BCE,2,0,0
+athens,dish,4th c. BCE,2,0,0
+east_aegean_asia_minor_ionia_miletus,cup,na,2,0,0
+south_campania,skyphos,na,2,0,0
+athens,askos,8th c. BCE,2,0,0
+athens,tankard,7th c. BCE,2,0,0
+boeotia,kantharos,5th c. BCE,2,0,0
+na,cup,na,2,0,0
+east_aegean_asia_minor_ionia,oinochoe,na,2,0,0
+east_aegean_asia_minor_ionia,alabastron,na,2,1,50
+athens,jug,5th c. BCE,2,0,0
+aegina,krater,22th c. BCE,2,2,100
+peloponnese_corinth,jug,8th c. BCE,2,0,0
+south_apulia,jar,na,2,0,0
+south,rhyton,na,2,0,0
+athens,lekanis,8th c. BCE,2,0,0
+south_campania,krater,4th c. BCE,2,0,0
+na,vase,na,2,0,0
+na,aryballos,4th c. BCE,2,1,50
+na,aryballos,na,2,1,50
+south_apulia,bottle,3rd c. BCE,2,0,0
+rhodes,lekythos,5th c. BCE,2,0,0
+rhodes,alabastron,6th c. BCE,2,0,0
+east_greece,lekythos,6th c. BCE,2,0,0
+east_greece,aryballos,6th c. BCE,2,0,0
+na,alabastron,3rd c. BCE,2,0,0
+na,bottle,6th c. BCE,2,0,0
+na,vase,2nd c. BCE,2,1,50
+na,jar,12th c. BCE,2,2,100
+na,pyxis,14th c. BCE,2,2,100
+na,bottle,3rd c. BCE,2,2,100
+na,krater,13th c. BCE,2,2,100
+na,alabastron,4th c. BCE,2,2,100
+na,lekanis,4th c. BCE,2,0,0
+na,psykter,6th c. BCE,2,2,100
+na,cup,13th c. BCE,2,2,100
+na,mastoid,5th c. BCE,2,2,100
+na,plemochoe,5th c. BCE,2,2,100
+na,nestoris,4th c. BCE,2,2,100
+na,non_vessel,6th c. BCE,2,0,0
+na,pyxis,4th c. BCE,2,2,100
+south_campania,amphoriskos,5th c. BCE,1,1,100
+south_apulia_canosa,amphora,na,1,1,100
+south_campania,hydria,5th c. BCE,1,1,100
+south_apulia_canosa,loutrophoros,3rd c. BCE,1,1,100
+no data,hydria,na,1,1,100
+na,kados,8th c. BCE,1,1,100
+na,hydria,7th c. BCE,1,1,100
+na,amphoriskos,8th c. BCE,1,1,100
+na,loutrophoros,2nd c. BCE,1,1,100
+na,hydria,1st c. BCE,1,1,100
+na,amphoriskos,na,1,1,100
+na,jug,4th c. BCE,1,1,100
+east_aegean_asia_minor_troad,oinochoe,na,1,0,0
+south_apulia,pelike,na,1,1,100
+south_calabria,stamnos,6th c. BCE,1,0,0
+boeotia,skyphos,6th c. BCE,1,0,0
+boeotia_tanagra,skyphos,6th c. BCE,1,0,0
+south_lucania,pyxis,na,1,0,0
+boeotia,psykter,na,1,0,0
+athens,lekythos,7th c. BCE,1,1,100
+east_aegean_asia_minor_phyrgia,jug,na,1,0,0
+south_lucania,plate,4th c. BCE,1,0,0
+athens,cup,3rd c. BCE,1,0,0
+south_campania_paestum,amphora,4th c. BCE,1,0,0
+south,kalathos,na,1,0,0
+peloponnese_sparta,lydion,na,1,0,0
+east_aegean_asia_minor_lydia,oinochoe,na,1,1,100
+athens,kyathos,na,1,0,0
+peloponnese_corinth,jug,na,1,0,0
+south_sicily,bowl,na,1,0,0
+peloponnese_sparta,kalathos,na,1,0,0
+boeotia,aryballos,8th c. BCE,1,0,0
+athens,kalathos,10th c. BCE,1,0,0
+east_aegean_asia_minor_ionia,lekythos,na,1,1,100
+east_aegean_asia_minor_ionia,lydion,na,1,0,0
+peloponnese_corinth,lekythos,5th c. BCE,1,1,100
+south_sicily,mug,na,1,0,0
+east_aegean_asia_minor_troad,dish,na,1,0,0
+cyclades,krater,na,1,1,100
+south_calabria,amphora,na,1,0,0
+east_aegean_asia_minor_samos,kantharos,na,1,0,0
+east_aegean_asia_minor_ionia_clazomenae,pyxis,na,1,0,0
+euboea_euboea,lekythos,6th c. BCE,1,1,100
+cyclades_andros,alabastron,na,1,1,100
+euboea_euboea,olpe,na,1,1,100
+east_aegean_asia_minor,urn,na,1,0,0
+cyclades,jug,na,1,0,0
+cyclades,bowl,na,1,0,0
+boeotia,olpe,6th c. BCE,1,1,100
+south_apulia,flask,4th c. BCE,1,1,100
+athens,flask,3rd c. BCE,1,0,0
+athens,pitcher,7th c. BCE,1,1,100
+cyclades,askos,na,1,0,0
+cyclades,hydria,8th c. BCE,1,1,100
+south_lucania,krater,8th c. BCE,1,1,100
+south_lucania,kantharos,na,1,0,0
+south_calabria,olpe,6th c. BCE,1,1,100
+south_apulia,rhyton,4th c. BCE,1,0,0
+north_arrezo,bowl,na,1,0,0
+south,alabastron,4th c. BCE,1,1,100
+south_sicily,pelike,na,1,1,100
+east_aegean_asia_minor,amphoriskos,na,1,0,0
+boeotia,stamnos,6th c. BCE,1,1,100
+boeotia,oinochoe,5th c. BCE,1,1,100
+euboea_euboea,pitcher,na,1,0,0
+peloponnese_corinth,hydria,na,1,1,100
+peloponnese_argos,amphora,8th c. BCE,1,0,0
+south_apulia,amphoriskos,na,1,0,0
+south_apulia,pitcher,na,1,1,100
+east_aegean_asia_minor_ionia,kantharos,na,1,0,0
+peloponnese_sparta,amphora,na,1,1,100
+south,plemochoe,na,1,0,0
+peloponnese,amphora,na,1,1,100
+athens,hydria,10th c. BCE,1,1,100
+boeotia,pithos,na,1,0,0
+south_calabria,amphoriskos,6th c. BCE,1,1,100
+south_lucania,epichysis,4th c. BCE,1,0,0
+south_lucania,kantharos,4th c. BCE,1,0,0
+peloponnese_corinth,oinochoe,9th c. BCE,1,0,0
+na,pelike,na,1,0,0
+east_aegean_asia_minor_ionia,bowl,na,1,0,0
+cyclades,kantharos,na,1,0,0
+boeotia,pyxis,5th c. BCE,1,0,0
+euboea_euboea,skyphos,na,1,0,0
+south,phiale,na,1,0,0
+peloponnese_argos,cup,na,1,0,0
+east_aegean_asia_minor,chalice,na,1,0,0
+south_calabria,lekanis,na,1,0,0
+peloponnese_corinth,kalathos,na,1,0,0
+south_apulia,krater,5th c. BCE,1,1,100
+south_calabria,cup,6th c. BCE,1,0,0
+athens,kalathos,5th c. BCE,1,0,0
+peloponnese_corinth,vessel,8th c. BCE,1,0,0
+peloponnese_sparta,mug,na,1,0,0
+peloponnese_corinth,lekanis,na,1,0,0
+peloponnese_corinth,lekythos,na,1,0,0
+boeotia,skyphos,4th c. BCE,1,0,0
+boeotia,amphoriskos,na,1,0,0
+boeotia,krater,na,1,1,100
+peloponnese_sparta,skyphos,na,1,0,0
+peloponnese_sparta,aryballos,6th c. BCE,1,0,0
+peloponnese_sparta,chalice,na,1,0,0
+peloponnese_sparta,hydria,na,1,1,100
+peloponnese_sparta,lekythos,na,1,0,0
+south_apulia,urn,4th c. BCE,1,0,0
+south,krater,4th c. BCE,1,1,100
+athens,plate,na,1,0,0
+east_aegean_asia_minor,lekanis,na,1,0,0
+peloponnese_corinth,olpe,na,1,0,0
+crete,askos,na,1,0,0
+crete,amphoriskos,na,1,1,100
+crete,jar,na,1,0,0
+euboea_euboea,oinochoe,6th c. BCE,1,1,100
+south_campania,amphora,1st c. BCE,1,0,0
+south_campania,kantharos,4th c. BCE,1,0,0
+south_campania,lekanis,1st c. BCE,1,0,0
+south_campania,lebes,1st c. BCE,1,0,0
+south_campania_paestum,hydria,4th c. BCE,1,0,0
+south_campania,plate,2nd c. BCE,1,0,0
+south_campania,kantharos,2nd c. BCE,1,0,0
+south,pithos,na,1,0,0
+south_campania,askos,2nd c. BCE,1,0,0
+south_campania,phiale,2nd c. BCE,1,0,0
+east_aegean_asia_minor_ionia_miletus,amphora,na,1,0,0
+athens,lebes,na,1,0,0
+east_aegean_asia_minor_chios,vase,na,1,0,0
+athens,kalathos,na,1,0,0
+south_apulia,jar,4th c. BCE,1,0,0
+cyclades_thera,jar,na,1,0,0
+south_campania,oinochoe,na,1,0,0
+south_campania,krater,na,1,0,0
+south_sicily,amphora,na,1,0,0
+south_sicily,flask,na,1,1,100
+south_apulia,chalice,na,1,0,0
+south_apulia,kernos,4th c. BCE,1,0,0
+athens,mug,7th c. BCE,1,0,0
+boeotia,urn,na,1,0,0
+peloponnese_corinth,cup,9th c. BCE,1,0,0
+na,oinochoe,22th c. BCE,1,1,100
+athens,hydria,3rd c. BCE,1,1,100
+athens,flask,4th c. BCE,1,0,0
+athens,bowl,7th c. BCE,1,0,0
+south_lucania,hydria,5th c. BCE,1,1,100
+south_apulia,nestoris,5th c. BCE,1,0,0
+euboea_euboea,krater,na,1,1,100
+peloponnese_corinth,mastoid,7th c. BCE,1,0,0
+peloponnese_corinth,lydion,na,1,0,0
+south_sicily,alabastron,na,1,1,100
+athens,amphoriskos,10th c. BCE,1,0,0
+euboea_euboea,oinochoe,na,1,1,100
+boeotia,lekythos,4th c. BCE,1,1,100
+east_aegean_asia_minor,kotyle,na,1,0,0
+east_aegean_asia_minor,vase,8th c. BCE,1,1,100
+east_aegean_asia_minor_ionia,pyxis,na,1,0,0
+boeotia,krater,4th c. BCE,1,1,100
+peloponnese_corinth,krater,5th c. BCE,1,1,100
+south_calabria,kotyle,4th c. BCE,1,0,0
+south_campania_paestum,oinochoe,na,1,1,100
+east_aegean_asia_minor_lydia,skyphos,na,1,0,0
+peloponnese_corinth,stamnos,7th c. BCE,1,0,0
+athens,jug,3rd c. BCE,1,0,0
+athens,pyxis,3rd c. BCE,1,0,0
+east_aegean_asia_minor_samos,amphora,na,1,0,0
+east_aegean_asia_minor_samos,alabastron,na,1,1,100
+east_aegean_asia_minor_samos,jug,na,1,0,0
+east_aegean_asia_minor_samos,oinochoe,na,1,0,0
+east_aegean_asia_minor_ionia,aryballos,na,1,0,0
+east_aegean_asia_minor_ionia,krater,na,1,1,100
+athens,jug,7th c. BCE,1,0,0
+na,jug,na,1,0,0
+south,urn,na,1,0,0
+south_apulia,jug,na,1,0,0
+boeotia,alabastron,8th c. BCE,1,1,100
+athens,bowl,2nd c. BCE,1,0,0
+east_aegean_asia_minor_ionia,chalice,na,1,0,0
+athens,vase,8th c. BCE,1,0,0
+athens,chous,3rd c. BCE,1,0,0
+south_sicily,lebes,na,1,0,0
+south_campania,dish,2nd c. BCE,1,0,0
+south_apulia,phiale,na,1,0,0
+na,flask,22th c. BCE,1,0,0
+south,pitcher,na,1,1,100
+east_aegean_asia_minor,kantharos,8th c. BCE,1,0,0
+athens,amphoriskos,na,1,0,0
+peloponnese_argos,aryballos,na,1,1,100
+cyclades_thera,pithos,na,1,0,0
+athens,kalathos,4th c. BCE,1,0,0
+south,alabastron,3rd c. BCE,1,0,0
+south_lucania_paestum,lekythos,4th c. BCE,1,0,0
+corinth,bottle,na,1,0,0
+south_basilicata,lekythos,4th c. BCE,1,0,0
+south_egnatia,bottle,3rd c. BCE,1,0,0
+crete,lekythos,8th c. BCE,1,0,0
+south_egnatia,bottle,4th c. BCE,1,0,0
+crete,lekythos,7th c. BCE,1,0,0
+melos,aryballos,9th c. BCE,1,0,0
+attica,askos,4th c. BCE,1,0,0
+south,bottle,3rd c. BCE,1,0,0
+rhodos,aryballos,na,1,0,0
+ionia,alabastron,6th c. BCE,1,0,0
+rhodes,alabastron,7th c. BCE,1,0,0
+south_sicily,bottle,2nd c. BCE,1,0,0
+na,aryballos,3rd c. BCE,1,0,0
+rhodes,flask,8th c. BCE,1,0,0
+rhodes,aryballos,6th c. BCE,1,0,0
+attica,aryballos,7th c. BCE,1,0,0
+south,askos,4th c. BCE,1,0,0
+attica,aryballos,3rd c. BCE,1,0,0
+crete,vase,6th c. BCE,1,0,0
+attica,lekythos,9th c. BCE,1,0,0
+attica,aryballos,4th c. BCE,1,0,0
+na,alabastron,12th c. BCE,1,0,0
+south_campania,aryballos,7th c. BCE,1,0,0
+na,pyxis,13th c. BCE,1,0,0
+chios,kernos,6th c. BCE,1,0,0
+na,alabastron,15th c. BCE,1,1,100
+na,bottle,6th c. CE,1,1,100
+attica,lekythos,na,1,0,0
+corinth,alabastron,na,1,0,0
+na,pot,11th c. CE,1,0,0
+attica,lekythos,10th c. BCE,1,0,0
+south_pithekoussai,aryballos,7th c. BCE,1,0,0
+south_sicily,bottle,4th c. BCE,1,0,0
+south_lucania_paestum,bottle,4th c. BCE,1,0,0
+attica,askos,na,1,0,0
+south_egnatia,jar,4th c. BCE,1,0,0
+south_egnatia,lekythos,4th c. BCE,1,0,0
+pergamon,lekythos,2nd c. BCE,1,0,0
+laconia,aryballos,6th c. BCE,1,0,0
+attica,aryballos,10th c. BCE,1,0,0
+elis,lekythos,5th c. BCE,1,0,0
+na,lekythos,9th c. BCE,1,0,0
+na,alabastron,na,1,0,0
+no data,aryballos,na,1,0,0
+na,bottle,13th c. BCE,1,1,100
+na,krater,14th c. BCE,1,1,100
+na,krater,15th c. BCE,1,1,100
+na,vessel,4th c. BCE,1,0,0
+na,kalathos,4th c. BCE,1,1,100
+na,flask,2nd c. BCE,1,0,0
+na,jar,4th c. BCE,1,1,100
+na,jar,3rd c. BCE,1,0,0
+na,loutrophoros,5th c. BCE,1,1,100
+na,askos,3rd c. BCE,1,0,0
+na,kalathos,15th c. BCE,1,1,100
+na,jar,10th c. BCE,1,0,0
+na,dinos,4th c. BCE,1,1,100
+na,lekanis,5th c. BCE,1,1,100
+na,censer,4th c. BCE,1,0,0
+na,cup,5th c. BCE,1,0,0
+na,situla,2nd c. BCE,1,0,0
+na,jar,24th c. BCE,1,1,100
+na,tankard,7th c. BCE,1,1,100
+na,tankard,9th c. BCE,1,1,100
+na,non_vessel,25th c. BCE,1,1,100
+na,lekythos,7th c. BCE,1,1,100
+na,krater,7th c. BCE,1,0,0
+na,cup,3rd c. BCE,1,0,0
+na,lagynos,2nd c. BCE,1,0,0
+na,stamnos,6th c. BCE,1,1,100
+na,kalathos,6th c. BCE,1,1,100
+na,vase,7th c. BCE,1,1,100
+na,skyphos,6th c. BCE,1,1,100
+na,pyxis,3rd c. BCE,1,1,100
+na,guttus,3rd c. BCE,1,1,100
+na,mastoid,6th c. BCE,1,1,100
+na,lekanis,6th c. BCE,1,0,0
+na,jar,21th c. BCE,1,1,100
+na,dinos,7th c. BCE,1,0,0
+na,jar,27th c. BCE,1,1,100
+na,lamp,25th c. BCE,1,0,0
+na,stamnos,1st c. BCE,1,1,100
+na,lydion,6th c. BCE,1,0,0
+na,stamnos,4th c. BCE,1,0,0
+na,vase,14th c. CE,1,1,100
+na,vase,4th c. CE,1,1,100
+na,vase,3rd c. BCE,1,1,100
+south_apulia,vase,na,1,0,0

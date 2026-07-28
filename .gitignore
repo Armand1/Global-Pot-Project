@@ -1,11 +1,65 @@
-# DINOv2 embedding cache — large binaries, regenerable
+# =====================================================================
+# What belongs in this repo: the manifest, the metadata, and the scripts
+# that run the pipeline. Nothing else.
+#
+# Images, institutional source exports, training data, model weights and
+# backups all stay local. The Documents folder is backed up to an external
+# drive — git is for portability and versioning, not disaster recovery.
+# =====================================================================
+
+# ── Images ───────────────────────────────────────────────────────────
+originals_staging/
+**/images/
+*.jpg
+*.jpeg
+*.png
+*.tif
+*.tiff
+
+# ── Backups (timestamped copies of the canonical CSVs) ───────────────
+main_data/backup metadata/
+*.bak
+*.bak_*
+*.zip
+
+# ── Institutional source metadata (raw museum exports, ~205 MB) ──────
+metadata_related/origin_metadata/
+
+# ── QC training data and derived metric dumps ────────────────────────
+# The small decision lists (which pots were rejected and why) are kept;
+# the labelled composites and full-corpus metric dumps are not.
+profiling_related/profile_QC/bad_profiles/
+profiling_related/profile_QC/asymmetric_profiles/
+profiling_related/profile_QC/concave_mouth_profiles/
+profiling_related/profile_QC/qc_metrics_all.csv
+profiling_related/profile_QC/qc_review_queue.csv
+profiling_related/profile_QC/asymmetric_profiles.csv
+profiling_related/profile_QC/segmentation_status*.csv
+
+# ── Model weights (262 MB + 39 MB; re-downloadable) ──────────────────
+*.pth
+*.pth.tar
+*.pt
+segmentation_related/retrain_checkpoints/
+
+# ── Consolidated profile parquets ────────────────────────────────────
+# Canonical build lives on Google Drive (~360 MiB, over GitHub's 100 MiB
+# hard limit) with a local mirror. Regenerate with
+# build_all_profiles_parquet.py. See "Profile Store" in ARCHITECTURE.md.
+*.parquet
+
+# ── Generated artifacts ──────────────────────────────────────────────
+originals_image_related/originals_viewer/pot_data.js
 data/dino_cache/
 
-# macOS
-.DS_Store
-scripts/.DS_Store
+# ── Logs and scratch ─────────────────────────────────────────────────
+*.log
+nohup.out
+.Rhistory
+.Rproj.user/
+.claude/worktrees/
 
-# Python
-scripts/__pycache__/
+# ── OS / language cruft ──────────────────────────────────────────────
+.DS_Store
 __pycache__/
 *.pyc

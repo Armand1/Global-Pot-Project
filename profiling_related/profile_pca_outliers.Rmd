@@ -1,0 +1,235 @@
+---
+title: "Profile PCA outlier detection"
+subtitle: "Final QC pass on 24,027 clean profiles"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+library(arrow)
+library(tidyverse)
+```
+
+# Load data
+
+The parquet stores profiles in long format: one row per point, with columns
+`gpp_no`, `x`, `y`, `point_order`.
+
+```{r load}
+parquet_path <- file.path(
+
+  "~/Library/CloudStorage/GoogleDrive-armand.leroi@gmail.com",
+  "My Drive/GPP profiling staging/all_profiles.parquet"
+)
+
+profiles_long <- read_parquet(parquet_path)
+
+# Remove known-bad profiles (double-wound, inverted, partial)
+bad_path <- file.path(dirname(parquet_path), "pca_bad_profiles.csv")
+bad_gpp <- read_csv(bad_path, show_col_types = FALSE)$gpp_no
+profiles_long <- profiles_long %>% filter(!gpp_no %in% bad_gpp)
+
+n_pots <- n_distinct(profiles_long$gpp_no)
+n_points <- max(profiles_long$point_order) + 1  # 0-indexed from Python
+cat(sprintf("%d pots (after removing %d bad), %d points per profile\n",
+            n_pots, length(bad_gpp), n_points))
+```
+
+# Pivot to wide matrix
+
+Each pot becomes one row. Columns are x1..xN then y1..yN — a single vector
+describing the full contour shape.
+
+```{r pivot}
+# Pivot x and y separately, then bind columns
+wide_x <- profiles_long %>%
+  select(gpp_no, point_order, x) %>%
+  pivot_wider(names_from = point_order, values_from = x, names_prefix = "x_")
+
+wide_y <- profiles_long %>%
+  select(gpp_no, point_order, y) %>%
+  pivot_wider(names_from = point_order, values_from = y, names_prefix = "y_")
+
+# Join on gpp_no, drop the id column, keep as matrix
+gpp_ids <- wide_x$gpp_no
+shape_matrix <- as.matrix(cbind(wide_x[, -1], wide_y[, -1]))
+cat(sprintf("Shape matrix: %d pots x %d dimensions\n", nrow(shape_matrix), ncol(shape_matrix)))
+```
+
+
+# PCA
+
+Centre but don't scale — all coordinates are in the same units (normalised
+pixel space) so variance differences are meaningful shape information.
+
+```{r pca}
+pca_fit <- prcomp(shape_matrix, center = TRUE, scale. = FALSE)
+
+# Cumulative variance explained
+var_explained <- cumsum(pca_fit$sdev^2) / sum(pca_fit$sdev^2)
+cat(sprintf("Variance explained by first 10 PCs: %.1f%%\n", var_explained[10] * 100))
+cat(sprintf("Variance explained by first 20 PCs: %.1f%%\n", var_explained[20] * 100))
+```
+
+```{r scree, fig.width=6, fig.height=4}
+tibble(PC = 1:30, cumvar = var_explained[1:30]) %>%
+  ggplot(aes(PC, cumvar)) +
+  geom_point() + geom_line() +
+  geom_hline(yintercept = 0.9, lty = 2, colour = "grey50") +
+  scale_y_continuous(labels = scales::percent) +
+  labs(y = "Cumulative variance explained", title = "Scree plot (first 30 PCs)") +
+  theme_minimal()
+```
+
+# Choose number of PCs
+
+Use enough PCs to capture 90% of variance, capped at 20.
+
+```{r choose_k}
+k <- min(which(var_explained >= 0.90), 20)
+cat(sprintf("Using k = %d PCs (%.1f%% variance)\n", k, var_explained[k] * 100))
+```
+
+# Mahalanobis distance
+
+PCs are orthogonal, so D-squared is simply the sum of squared z-scores
+across the first k components.
+
+```{r mahalanobis}
+scores <- pca_fit$x[, 1:k]
+sds <- pca_fit$sdev[1:k]
+
+# Standardise each PC to unit variance
+z_scores <- sweep(scores, 2, sds, "/")
+
+# D-squared = sum of squared z-scores per pot
+d_sq <- rowSums(z_scores^2)
+
+# P-value from chi-squared(k) distribution
+p_val <- pchisq(d_sq, df = k, lower.tail = FALSE)
+
+results <- tibble(
+  gpp_no = gpp_ids,
+  d_squared = d_sq,
+  p_value = p_val
+) %>%
+  arrange(desc(d_squared))
+
+head(results, 20)
+```
+
+# Flag outliers
+
+Use p < 0.001 as the threshold.
+
+```{r flag}
+threshold <- qchisq(0.001, df = k, lower.tail = FALSE)
+flagged <- results %>% filter(d_squared > threshold)
+cat(sprintf("Threshold D² = %.1f (p < 0.001, df = %d)\n", threshold, k))
+cat(sprintf("Flagged: %d pots (%.2f%%)\n", nrow(flagged), 100 * nrow(flagged) / n_pots))
+```
+
+# PC scatter plots
+
+```{r pc_scores, fig.width=8, fig.height=7}
+pc_df <- tibble(
+  gpp_no = gpp_ids,
+  PC1 = pca_fit$x[, 1],
+  PC2 = pca_fit$x[, 2],
+  PC3 = pca_fit$x[, 3],
+  PC4 = pca_fit$x[, 4],
+  is_flagged = gpp_no %in% flagged$gpp_no
+)
+
+p12 <- ggplot(pc_df, aes(PC1, PC2)) +
+  geom_point(data = pc_df %>% filter(!is_flagged),
+             size = 0.3, alpha = 0.15, colour = "grey50") +
+  geom_point(data = pc_df %>% filter(is_flagged),
+             size = 2, colour = "red") +
+  ggrepel::geom_text_repel(
+    data = pc_df %>% filter(is_flagged),
+    aes(label = gpp_no), size = 2, colour = "red", max.overlaps = 20
+  ) +
+  labs(title = "PC1 vs PC2") +
+  theme_minimal()
+
+p34 <- ggplot(pc_df, aes(PC3, PC4)) +
+  geom_point(data = pc_df %>% filter(!is_flagged),
+             size = 0.3, alpha = 0.15, colour = "grey50") +
+  geom_point(data = pc_df %>% filter(is_flagged),
+             size = 2, colour = "red") +
+  ggrepel::geom_text_repel(
+    data = pc_df %>% filter(is_flagged),
+    aes(label = gpp_no), size = 2, colour = "red", max.overlaps = 20
+  ) +
+  labs(title = "PC3 vs PC4") +
+  theme_minimal()
+
+library(patchwork)
+p12 / p34
+```
+
+# D-squared distribution
+
+```{r dist_plot, fig.width=7, fig.height=4}
+ggplot(results, aes(d_squared)) +
+  geom_histogram(bins = 100, fill = "steelblue", colour = "white") +
+  geom_vline(xintercept = threshold, lty = 2, colour = "red") +
+  annotate("text", x = threshold * 1.05, y = Inf, vjust = 2, hjust = 0,
+           label = sprintf("p < 0.001\n(n = %d)", nrow(flagged)), colour = "red") +
+  labs(x = "D²", y = "Count", title = "Mahalanobis distance distribution") +
+  theme_minimal()
+```
+
+# QQ-plot against chi-squared
+
+If the bulk of the data is well-behaved, points should follow the diagonal.
+Outliers peel off at the upper right.
+
+```{r qq, fig.width=5, fig.height=5}
+theoretical <- qchisq(ppoints(nrow(results)), df = k)
+observed <- sort(results$d_squared)
+
+tibble(theoretical, observed) %>%
+  ggplot(aes(theoretical, observed)) +
+  geom_point(size = 0.3, alpha = 0.3) +
+  geom_abline(slope = 1, intercept = 0, colour = "red") +
+  labs(x = "Theoretical chi-squared quantile", y = "Observed D²",
+       title = sprintf("QQ plot (df = %d)", k)) +
+  theme_minimal()
+```
+
+# Export flagged list
+
+```{r export}
+output_path <- file.path(dirname(parquet_path), "pca_outliers_flagged.csv")
+write_csv(flagged, output_path)
+cat(sprintf("Written to: %s\n", output_path))
+```
+
+# Top outliers — which PCs drive them?
+
+For each flagged pot, show which PC contributes most to its D².
+
+```{r drivers}
+top_n_show <- min(30, nrow(flagged))
+top_ids <- flagged$gpp_no[1:top_n_show]
+top_z <- z_scores[match(top_ids, gpp_ids), , drop = FALSE]
+
+# Dominant PC per pot (highest |z|)
+dominant_pc <- apply(abs(top_z), 1, which.max)
+dominant_z <- sapply(1:top_n_show, function(i) top_z[i, dominant_pc[i]])
+
+tibble(
+  gpp_no = top_ids,
+  d_squared = flagged$d_squared[1:top_n_show],
+  dominant_pc = dominant_pc,
+  dominant_z = round(dominant_z, 2)
+)
+```
+
+# Session info
+
+```{r}
+sessionInfo()
+```

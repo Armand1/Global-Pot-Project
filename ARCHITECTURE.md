@@ -24,65 +24,233 @@ This document defines the canonical data management architecture for the Global 
 | Original images | Uni OneDrive `/GlobalPotProject/images/originals/` | Immutable |
 | Manually cleaned images | Uni OneDrive `/GlobalPotProject/images/cleaned/` | Primary data, versioned |
 | Algorithmic derivatives | Uni OneDrive `/GlobalPotProject/images/derived/` | Disposable, regenerable |
-| Master metadata CSV | GitHub repo `/data/master_metadata.csv` | Source of truth |
-| Intake & pipeline scripts | GitHub repo `/scripts/` | Python |
+| Master metadata CSV | GitHub repo `/main_data/master_metadata.csv` | Source of truth |
+| Originals manifest | GitHub repo `/main_data/originals_manifest.csv` | Auto-generated |
+| Per-pot profiles | GDrive `GPP profiling staging/profiles_oriented/`, `profiles_clean/` | Profiling output — the source data |
+| **Master profiles parquet** | **GDrive `GPP profiling staging/all_profiles_<DDMMYY>.parquet`** | **Consolidated build. Too large for the repo — see below** |
+| Domain scripts | GitHub repo — see folder layout below | Python / R / Jupyter |
 | Analysis scripts | GitHub repo `/analysis/` | R |
-| Manifests | GitHub repo `/data/manifests/` | Auto-generated, committed |
+| Work logs | GitHub repo `/logs/` | Dated markdown files |
 
 ---
 
 ## Repository Structure
 
+The repo is organised by **pipeline stage / functional domain**. Each folder is self-contained: it holds the scripts, notebooks, documentation, and any small ancillary data files relevant to that stage.
+
 ```
-GlobalPotProject/                  ← GitHub repo root
+GlobalPotProject/                     ← GitHub repo root
 │
-├── ARCHITECTURE.md                ← this file
-├── README.md                      ← project overview, onboarding instructions
+├── ARCHITECTURE.md                   ← this file
 │
-├── data/
-│   ├── master_metadata.csv        ← one row per pot, canonical metadata
-│   └── manifests/                 ← auto-generated file manifests (see below)
+├── main_data/                        ← canonical data files (source of truth)
+│   ├── master_metadata.csv           ← one row per pot
+│   └── originals_manifest.csv        ← manifest of all originals on OneDrive
+│                                       (profiles are NOT here — see below)
 │
-├── scripts/                       ← Python: data management & processing
-│   ├── intake.py                  ← registers new images into manifest + metadata
-│   ├── validate.py                ← checks manifest integrity vs OneDrive contents
-│   └── pipeline/                  ← processing steps (filtering, segmentation etc)
+├── manifest_related/                 ← manifest utilities and anomaly reports
+│   └── africa_missing_from_manifest.csv
 │
-└── analysis/                      ← R: downstream analysis
-    └── ...
+├── metadata_related/                 ← metadata enrichment scripts + source files
+│   ├── enrich_modern_pots.py / .R
+│   ├── fix_mp355_collection.R
+│   ├── met_date_fixer.py
+│   ├── met_missing_images.py
+│   ├── remove_duplicate_mp_records.R
+│   ├── rename_meiping_gpp_nos.R
+│   ├── run_met_fixes.py
+│   ├── square_up_amph_bapd_pairs.py
+│   ├── square_up_report.csv
+│   ├── MET_FIXES_README.md
+│   ├── metadata_enrichment.md
+│   └── origin_metadata/              ← raw source metadata from institutions
+│       ├── bm_source_metadata/       ← British Museum CSV exports
+│       └── met_source_metadata/      ← Met Museum CSV exports
+│
+├── originals_image_related/          ← intake, validation, and review of originals
+│   ├── intake_originals.py
+│   ├── validate_originals.py
+│   ├── select_multiples.py
+│   ├── review_selected.py
+│   ├── view_multiples_originals.py
+│   ├── train_quality_classifier_originals.py
+│   ├── test_retry_downloads.py
+│   ├── rejected_images.csv
+│   └── originals_viewer/             ← local web app for browsing original images
+│       ├── pot_viewer_working.html
+│       ├── pot_server.py
+│       ├── start_viewer.py
+│       ├── pot_data.js
+│       ├── convert_csv_to_js.py
+│       ├── POTTERY_VIEWER.md
+│       └── README.md
+│
+├── profiling_related/                ← contour extraction and profile pipeline
+│   ├── profiling_pipeline.ipynb
+│   ├── cont_extraction.py
+│   ├── objSymmetrize.py
+│   ├── approve_profiles.py
+│   └── review_profiles.py
+│
+├── segmentation_related/             ← image segmentation pipeline
+│   ├── segmentation.ipynb
+│   ├── segmentation_pipeline_helpers.py
+│   ├── start_pipeline.py
+│   ├── review_masks.py
+│   ├── deeplabv3plus_pottery.pth.tar ← trained DeepLabV3+ model
+│   ├── pipeline_status.parquet       ← per-image segmentation status
+│   ├── pipeline_batches.json
+│   ├── segmentation_workflow.md
+│   ├── segmentation_quality_findings.md
+│   ├── image_curation_pipeline.md
+│   └── colab_pillow_numpy_issue.md
+│
+├── analysis/                         ← R: downstream analysis
+│   └── ...
+│
+└── logs/                             ← dated work logs
+    └── log_YYYY-MM-DD.md
 ```
+
+---
+
+## Profile Store (revised 2026-07-28)
+
+**The consolidated profile parquet lives on Google Drive, not in this repo.**
+
+| | |
+|---|---|
+| **Authoritative copy** | GDrive `My Drive/GPP profiling staging/all_profiles_<DDMMYY>.parquet` |
+| **Local mirror** | `main_data/all_profiles_<DDMMYY>.parquet` — gitignored, byte-identical |
+| Current build | `all_profiles_280726.parquet` |
+| Contents | 107,395 pots × 250 points = 26,848,750 rows |
+| Schema | `gpp_no`, `x`, `y`, `point_order` |
+| Size | 360.6 MiB |
+
+### Two copies, one authority
+
+GDrive is **authoritative** — it is off-machine and it is what Colab reads. The local
+mirror exists because analysis runs locally and because Drive FUSE is unreliable for large
+files. They are byte-identical; `build_all_profiles_parquet.py` writes both and prints the
+md5, so drift is detectable rather than assumed.
+
+**Never write the big parquet directly to the Drive mount.** On 2026-07-28
+`all_profiles_120526.parquet` could not be parsed from the mount at all
+(`Couldn't deserialize thrift`) until copied to local disk — the file was listed at full
+size but only partly materialised. A 378 MB write straight to FUSE can therefore leave a
+silently truncated canonical store. The build writes local first, re-opens the file to
+prove it parses, and only then copies to Drive and compares checksums.
+
+### Why not in the repo
+
+GitHub warns above 50 MiB per file and **hard-blocks above 100 MiB**. At 360.6 MiB the
+consolidated parquet cannot be committed at all. The earlier version of this document named
+`main_data/gpp_master_profiles.parquet` as the store of record; that was never achievable
+and was never true in practice. As of the 2026-07-28 audit that local file held **31,694
+pots — 29 % of the corpus** — and was ten weeks stale. It is retained for now only as a
+historical artifact and must not be used as the profile store.
+
+### Naming and versioning
+
+Builds are dated `all_profiles_<DDMMYY>.parquet`. **The newest date is canonical.**
+Superseded builds move to `paraqets_old/`. Never overwrite a build in place — write a new
+dated file, so any analysis can name the exact build it used.
+
+### The consistency rule
+
+The canonical parquet must contain **exactly** the set of pots with `profile_present = 1`
+in `main_data/originals_manifest.csv` — no more, no fewer. Verified 2026-07-28: both sides
+107,395, sets identical.
+
+When profiles are QC'd out, three things must change together, or the store drifts:
+
+1. `profile_present → 0` in the manifest
+2. the contour removed from the parquet (write a **new dated build**)
+3. the removed contours archived to `profiling_related/profile_QC/bad_profiles/`
+
+Failing to do step 2 is what left 82 known-bad amphora profiles inside the canonical store
+between 27 and 28 July.
+
+### Rebuilding
+
+```bash
+python3 profiling_related/build_all_profiles_parquet.py --stage
+```
+
+Full rebuild from the per-pot CSVs — **not** an incremental append, so the output is a pure
+function of the CSVs plus the manifest and can always be re-derived. That is what makes the
+parquet a disposable derivative (Principle 4) and lets it stay out of git.
+
+To add newly profiled pots: put their CSVs in `profiles_oriented/`, set
+`profile_present=1` in the manifest, rerun. No append logic needed.
+
+`--stage` bulk-copies the CSVs to `~/.cache/gpp_profile_staging` first (~1.1 GB) because
+Drive FUSE reads ~1 file/sec/thread. Staging is incremental, so repeat builds are cheap.
+
+The build refuses to proceed if:
+
+- any pot flagged `profile_present=1` has no CSV (it names them)
+- any CSV is unreadable, or its internal `gpp_no` disagrees with its filename
+- the built set ≠ the flagged set
+- either output file already exists (builds are never overwritten)
+- the written file fails to re-open, or the Drive copy's md5 differs from local
 
 ---
 
 ## Master Metadata CSV
 
-The file `data/master_metadata.csv` is the **single source of truth** for the project. Every pot has exactly one row.
+The file `main_data/master_metadata.csv` is the source of truth **for descriptive metadata**
+— culture, date, shape, provenance. Every pot has exactly one row, keyed by `gpp_no`.
 
-### Required columns
+It is **not** the authority for file location or processing state. That is the manifest.
+See "Division of authority" below — conflating the two caused real errors before the
+2026-07-28 audit.
+
+### Key columns (30 in total)
 
 | Column | Description |
 |---|---|
-| `pot_id` | Unique identifier — canonical across all subprojects |
-| `original_filename` | Original filename as received |
-| `original_path` | Path relative to OneDrive root |
-| `cleaned_path` | Path to manually cleaned version (if exists) |
-| `date_accessioned` | ISO date added to project |
-| `source` | Where the image came from |
-| `metadata_complete` | Boolean — is metadata fully populated? |
-| `notes` | Free text |
+| `gpp_no` | Unique identifier — canonical across all subprojects |
+| `collection` | e.g. `bapd`, `met_nyc`, `amphora_collection` |
+| `accession_number` | Source institution's own number — **authoritative even when `gpp_no` was sanitised** (see `bm_franks.254.+_`) |
+| `culture_general` / `culture_specific` | |
+| `date_earliest` / `date_latest` / `date_authority` | |
+| `shape_general` / `shape_specific`, `material`, `technique`, `ware` | |
+| `original_filename` | ⚠️ **Provenance, not current location** — the name the file arrived with. 33,685 rows are `na`; 2,506 hold the *source* name (e.g. `pot_number9011543.0_url.img_3.jpg` for what is now `bapd_9011543.jpg`) |
+| `original_path` | ⚠️ **Provenance, not current location** — 47,512 rows still point at `originals_staging/…`, 39,269 are `na`, and only 44,778 agree with the manifest (and then only case-insensitively — this file is lowercased, the manifest is not) |
+| `date_accessioned`, `source`, `notes` | |
 
-Additional columns for subproject-specific metadata should be appended but never remove or rename existing columns.
+Conventions: `na` = unknown, `no_data` = known to be absent. Read with
+`keep_default_na=False`.
+
+**Never join on `original_path` or `original_filename`.** Join on `gpp_no`.
+
+### Division of authority
+
+| Question | Authoritative file |
+|---|---|
+| What is this pot? (culture, date, shape) | `master_metadata.csv` |
+| Where is its image, and what is its checksum? | `originals_manifest.csv` |
+| Has it been segmented / profiled? | `originals_manifest.csv` (`mask_status`, `profile_present`) |
+| What is its contour? | the profile parquet |
+
+The manifest's `metadata_present` column records whether metadata is **complete**, not
+whether a row exists — 262 pots flagged `0` do have rows, merely sparse ones (median 9 of
+30 fields populated, against 19 for flagged-1).
+
+Additional columns for subproject-specific metadata should be appended but never remove or
+rename existing columns.
 
 ---
 
 ## Intake Pipeline
 
-When new images arrive, they must be processed via `scripts/intake.py`, which:
+When new images arrive, they must be processed via `originals_image_related/intake_originals.py`, which:
 
 1. Copies originals to `OneDrive/GlobalPotProject/images/originals/` (never moves — always copies first, verify, then optionally delete source)
 2. Assigns or validates `pot_id`
-3. Adds a row to `master_metadata.csv`
-4. Updates the manifest
+3. Adds a row to `main_data/master_metadata.csv`
+4. Updates `main_data/originals_manifest.csv`
 5. Commits changes to GitHub
 
 **No image should enter the project outside this pipeline.**
@@ -91,9 +259,7 @@ When new images arrive, they must be processed via `scripts/intake.py`, which:
 
 ## Manifests
 
-A manifest is a CSV listing every file in a given folder on OneDrive, with checksums. Manifests live in `data/manifests/` and are committed to GitHub. They serve as a lightweight audit trail and allow `validate.py` to detect drift (files present on OneDrive but missing from metadata, or vice versa).
-
-Regenerate manifests by running `scripts/validate.py`.
+A manifest is a CSV listing every file in a given folder on OneDrive, with checksums. The main manifest is `main_data/originals_manifest.csv`. Anomaly reports (e.g. collections missing from the manifest) live in `manifest_related/`. Validate manifest integrity with `originals_image_related/validate_originals.py`.
 
 ---
 
@@ -101,17 +267,17 @@ Regenerate manifests by running `scripts/validate.py`.
 
 - Filename = `pot_id` + extension (e.g. `GPP_004521.jpg`)
 - Processing stage encoded in folder, not filename
-- Derivatives share the same filename as their original, in their respective subfolder
+- Derivatives share the same filename as their original, in their respective OneDrive subfolder
 
 ---
 
 ## Derivative Images
 
-| Stage | Folder | Regenerable? |
+| Stage | Folder on OneDrive | Regenerable? |
 |---|---|---|
 | Filtered | `images/derived/filtered/` | Yes — via pipeline script |
-| Segmented | `images/derived/segmented/` | Yes — via pipeline script |
-| Profiled | `images/derived/profiled/` | Yes — via pipeline script |
+| Segmented | `images/derived/segmented/` | Yes — via segmentation pipeline |
+| Profiled | `images/derived/profiled/` | Yes — via profiling pipeline |
 | Manually cleaned | `images/cleaned/` | **No — primary data** |
 
 ---
@@ -120,7 +286,7 @@ Regenerate manifests by running `scripts/validate.py`.
 
 Each subproject should:
 - Use the same `pot_id` system — no new ID schemes
-- Add columns to `master_metadata.csv` rather than creating separate metadata files
+- Add columns to `main_data/master_metadata.csv` rather than creating separate metadata files
 - Have its own subfolder under `analysis/` in the repo
 - Not store data outside the canonical OneDrive structure
 
@@ -131,14 +297,110 @@ Each subproject should:
 - Do not store images in the GitHub repo
 - Do not keep metadata in Excel, Google Sheets, or local CSVs outside the repo
 - Do not create derivative images manually without documenting the process in a script
-- Do not add images directly to OneDrive without running intake.py
+- Do not add images directly to OneDrive without running the intake pipeline
 
 ---
 
-## Current Status (March 2026)
+## Current Status (2026-05-07) — SUPERSEDED
 
-Active accession of ~20k images currently in progress. On completion, `master_metadata.csv` and manifests should be committed and this architecture document updated to reflect the final state.
+> **⚠️ Every figure in this section is out of date.** It is retained as a dated snapshot.
+> For current counts see `GPP audit 2026-07-28.md`. Headline differences: `keep` is now
+> 78,115 (not 24,029), `profile_present=1` is 107,395 (not 55,797), the corpus is 131,562
+> rows, and a seventh `mask_status` value — `corrupt_original` (28) — has been added for
+> originals that exist but cannot be decoded.
+
+### Corpus summary
+
+| | Count |
+|---|---|
+| Total pots in manifest | 131,563 |
+| With clean profiles (`profile_present=1`) | 55,797 |
+| In canonical parquet (after QC exclusions) | 55,065 |
+| Awaiting profiling or segmentation | 75,766 |
+
+### Mask status breakdown
+
+| `mask_status` | Count | Meaning |
+|---|---|---|
+| `keep` | 24,029 | Vetted mask, eligible for profiling |
+| `no_mask (legacy)` | 31,708 | Profiled by old pipeline; no mask on OneDrive |
+| `exclude` | 14,336 | Not a suitable pot (multi-view, fragment, etc.) |
+| `bad_pot` | 1,708 | Pot unsuitable for profiling |
+| `fix_pot` | 259 | Needs manual mask correction |
+| `reject_mask` | 7 | Mask failed review |
+| *(blank)* | 59,516 | Not yet segmented, or cleared for resegmentation |
+
+### Profiling and QC (completed 2026-05-07)
+
+The full profiling and QC pipeline is complete for all segmented pots. Key facts:
+
+- **55,065 clean profiles** in `all_profiles.parquet` and `profiles_clean/` on GDrive
+- **734 bad profiles** identified and excluded through 3 rounds of logistic-regression active learning + 2 rounds of PCA outlier detection
+- Bad pots have `mask_status=''` in the manifest (cleared for resegmentation) and are archived in `profiling_related/profile_QC/bad_profiles/` as training data
+- QC uses 4 metrics: `curvature_integral`, `n_width_extrema`, `convex_hull_ratio`, `mouth_offset`
+- Test AUC on held-out data: 0.942
+- Operational detail: `profiling_related/profile_QC/QC rounds/profile_qc_pipeline.md`
+
+### What remains to be done
+
+**59,516 pots with `mask_status=''`** need to enter the segmentation → review → profiling pipeline. They fall into three categories:
+
+#### 1. New collections — need segmentation + review + profiling (~53,095)
+
+| Collection | Prefix | Count | Notes |
+|---|---|---|---|
+| National Museum of Korea | `nmk_` | 47,511 | Accessioned 2026-05-01 |
+| Rijksmuseum | `rj_` | 4,711 | Accessioned 2026-05-01 |
+| Tokyo National Museum | `nmj_` | 622 | Accessioned 2026-05-01 |
+| Berlin Antikensammlung | `ba_` | 251 | Accessioned 2026-05-01 |
+
+#### 2. Legacy collections — segmented but unvetted (~5,962)
+
+Masks exist on GDrive (`segmentation_output/masks/` or `masks_retrained/`) but were never reviewed, so `mask_status` was never set. These need mask review only, then profiling.
+
+| Collection | Prefix | Count |
+|---|---|---|
+| Taipei Palace Museum | `tp_` | 2,361 |
+| BAPD (classical) | `bapd_` | 2,243 |
+| Beijing Palace Museum | `bj_` | 514 |
+| British Museum | `bm_` | 505 |
+| Louvre | `louvre_` | 146 |
+| Met Museum | `met_` | 139 |
+| V&A | `va_` | 54 |
+
+#### 3. Legacy collections — no mask at all (~459)
+
+Small residual gaps across legacy collections. Need segmentation from scratch.
+
+#### 4. QC bads awaiting resegmentation (679)
+
+These have masks on OneDrive (from a previous pipeline run) but were identified as bad profiles during QC. Their `mask_status` was cleared so they get fresh masks. Distinguishable from category 2/3 by having a mask on OneDrive. Training data for these is in `profile_QC/bad_profiles/`.
+
+The profiling script (`run_profiling_oriented.py`) now skips pots with `profile_present=1`, so rerunning after new segmentation will only process new pots.
+
+### Accession session 2026-05-01 (+67.6%)
+
+Four collections accessioned in a single session, growing `master_metadata.csv` from **78,592 → 131,687 rows** (+53,095):
+
+| Collection | Prefix | Accessioned | Rejects | Notes |
+|---|---|---|---|---|
+| Berlin Antikensammlung | `ba_` | 251 | 156 | CC-BY-SA 4.0; strict clay+vessel filter |
+| Rijksmuseum | `rj_` | 4,711 | 11,555 | Public Domain; vessel-filtered from 17,072 |
+| Tokyo National Museum | `nmj_` | 622 | 584 | CC BY 4.0; 622 of 2,344 ceramics have images |
+| National Museum of Korea | `nmk_` | 47,511 | 13,681 | CC BY 4.0; 84% porcelain/stoneware + 16% earthenware |
+
+### Image naming convention
+
+Each collection uses a short lowercase prefix + source ID:
+
+| Collection | Example filename |
+|---|---|
+| Berlin Antikensammlung | `ba_753176_0.jpg` |
+| Rijksmuseum | `rj_ak-mak-617_0.jpg` |
+| Tokyo National Museum | `nmj_g-76_0.jpg` |
+| National Museum of Korea | `nmk_100016.jpg` |
+| Legacy (amphora, BAPD, ...) | `amph_1000024.jpg`, `tp_43037_1.jpg`, ... |
 
 ---
 
-*Last updated: March 2026*
+*Last updated: 2026-07-28 — profile store relocated to GDrive; see `GPP audit 2026-07-28.md`*
