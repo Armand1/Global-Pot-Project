@@ -22,12 +22,6 @@ import sys
 from datetime import date
 from pathlib import Path
 
-try:
-    import pyarrow.parquet as pq
-    HAS_PYARROW = True
-except ImportError:
-    HAS_PYARROW = False
-
 # ── Paths ─────────────────────────────────────────────────────────────────────
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -38,21 +32,22 @@ ONEDRIVE_ROOT = (
 ONEDRIVE_GPP = ONEDRIVE_ROOT / "Global Pot Project  Master"
 ORIGINALS_DIR = ONEDRIVE_GPP / "images" / "originals"
 CLEAN_DIR = ONEDRIVE_GPP / "images" / "clean" / "pots_clean"
-PROFILES_PARQUET = REPO_ROOT / "data" / "gpp_master_profiles.parquet"
-PROFILES_CSV = ONEDRIVE_GPP / "gpp_master_profiles.csv"  # fallback
-METADATA_CSV = REPO_ROOT / "data" / "master_metadata.csv"
-MANIFESTS_DIR = REPO_ROOT / "data" / "manifests"
+METADATA_CSV = REPO_ROOT / "main_data" / "master_metadata.csv"
+MANIFESTS_DIR = REPO_ROOT / "main_data"
 
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".tif", ".tiff"}
 
-# Tracking columns added by intake — never remove or rename these
+# Tracking columns intake writes into master_metadata.csv. All of these must
+# already exist in the file's 30-column schema — intake must never invent new
+# columns. (`cleaned_path` and `metadata_complete` were listed here but do not
+# exist in master_metadata; writing them appended two spurious columns to a
+# 131,689-row file. Cleanliness of the manifest is tracked by `clean_present`
+# and `metadata_present` in originals_manifest.csv, not here.)
 TRACKING_COLUMNS = [
     "original_filename",
     "original_path",
-    "cleaned_path",
     "date_accessioned",
     "source",
-    "metadata_complete",
     "notes",
 ]
 
@@ -85,21 +80,12 @@ def save_metadata(csv_path: Path, rows: list[dict], fieldnames: list[str]) -> No
         writer.writerows(rows)
 
 
-def load_profiled_ids(profiles_csv: Path) -> set[str]:
-    """Return the set of gpp_nos that have a profile. Uses Parquet if available (fast)."""
-    print("  Loading profiled IDs...", flush=True)
-    if HAS_PYARROW and PROFILES_PARQUET.exists():
-        table = pq.read_table(PROFILES_PARQUET, columns=["gpp_no"])
-        return set(table.column("gpp_no").to_pylist())
-    # Fallback: read CSV
-    profiled = set()
-    if not profiles_csv.exists():
-        return profiled
-    with open(profiles_csv, newline="", encoding="utf-8") as f:
-        reader = csv.DictReader(f)
-        for row in reader:
-            profiled.add(row["gpp_no"])
-    return profiled
+# load_profiled_ids() was removed. It read the profile store to recompute
+# `profile_present`, which silently reverted QC decisions to reject a profile:
+# a pot whose profile had been rejected would be re-flagged as profiled simply
+# because a contour still existed. `profile_present` is a curated value and is
+# now carried forward by update_manifest, never derived. The canonical profile
+# store also no longer lives in this repo — see ARCHITECTURE.md "Profile Store".
 
 
 def load_metadata_ids(metadata_csv: Path) -> set[str]:
@@ -122,58 +108,116 @@ def load_clean_ids(clean_dir: Path) -> set[str]:
             if f.is_file() and f.suffix.lower() in IMAGE_EXTENSIONS}
 
 
-def update_manifest(originals_dir: Path, manifests_dir: Path, new_files=None) -> Path:
-    """Rebuild the manifest, reusing existing checksums for unchanged files.
+MANIFEST_COLUMNS = ["filename", "path", "md5", "size_bytes", "profile_present",
+                    "metadata_present", "clean_present", "gpp_no", "mask_status",
+                    "mask_date"]
 
-    If new_files is provided, only those filenames get a fresh MD5.
-    All other files carry forward their checksum from the existing manifest.
-    Pass new_files=None to force a full re-checksum (used by validate --regen).
+# Columns that record human or QC decisions. They are PRIMARY DATA and can never
+# be recomputed from the files on disk. update_manifest carries them forward
+# untouched for every pot it already knows about.
+CURATED_COLUMNS = ["profile_present", "metadata_present", "mask_status", "mask_date"]
+
+
+def update_manifest(originals_dir: Path, manifests_dir: Path, new_files=None) -> Path:
+    """Refresh the manifest against the files on disk, preserving all curation.
+
+    This is an UPDATE, not a rebuild. For a pot already in the manifest it
+    refreshes only the physical facts (path, size, and md5 when asked) and
+    carries every curated column forward unchanged.
+
+    Why it works this way — three ways the previous version destroyed data:
+
+      1. It wrote only 7 columns, DROPPING gpp_no, mask_status and mask_date.
+         That would have erased every mask-review decision in the corpus
+         (78,115 `keep` flags as of 2026-07-28).
+      2. It recomputed profile_present from a parquet, so QC decisions to
+         *reject* a profile were silently reverted. metadata_present was
+         likewise recomputed, though it records completeness, not existence.
+      3. It iterated over files on disk only, so manifest rows with no file --
+         the 825 lost African records -- were dropped entirely.
+
+    Only genuinely new files get freshly derived values. `new_files` limits
+    re-hashing to those filenames; pass None to re-hash everything.
     """
     manifests_dir.mkdir(parents=True, exist_ok=True)
     manifest_path = manifests_dir / "originals_manifest.csv"
 
-    # Load existing checksums to avoid re-hashing unchanged files
-    existing: dict[str, str] = {}
+    # Load the whole existing manifest, not just checksums.
+    existing: dict[str, dict] = {}
+    fileless: list[dict] = []
     if manifest_path.exists():
         with open(manifest_path, newline="", encoding="utf-8") as f:
             for row in csv.DictReader(f):
-                if row.get("md5"):
-                    existing[row["filename"]] = row["md5"]
+                if row.get("filename"):
+                    existing[row["filename"]] = row
+                else:
+                    fileless.append(row)          # metadata-only rows: keep verbatim
 
-    profiled_ids = load_profiled_ids(PROFILES_CSV)
     metadata_ids = load_metadata_ids(METADATA_CSV)
     clean_ids = load_clean_ids(CLEAN_DIR)
-    entries = []
-    recomputed = 0
-    reused = 0
+
+    entries, recomputed, reused, added = [], 0, 0, 0
     if originals_dir.exists():
         for f in sorted(originals_dir.iterdir()):
-            if f.is_file() and f.suffix.lower() in IMAGE_EXTENSIONS:
-                gpp_no = f.stem
-                force_hash = new_files is None or f.name in new_files
-                if not force_hash and f.name in existing:
-                    checksum = existing[f.name]
-                    reused += 1
-                else:
-                    checksum = md5(f)
-                    recomputed += 1
-                entries.append({
-                    "filename": f.name,
-                    "path": str(f.relative_to(ONEDRIVE_ROOT)),
-                    "md5": checksum,
-                    "size_bytes": f.stat().st_size,
-                    "profile_present": 1 if gpp_no in profiled_ids else 0,
-                    "metadata_present": 1 if gpp_no in metadata_ids else 0,
-                    "clean_present": 1 if gpp_no in clean_ids else 0,
-                })
+            if not (f.is_file() and f.suffix.lower() in IMAGE_EXTENSIONS):
+                continue
+            gpp_no = f.stem
+            prev = existing.get(f.name)
+
+            if prev is not None and not (new_files is None or f.name in new_files):
+                checksum = prev.get("md5", "")
+                reused += 1
+            else:
+                checksum = md5(f)
+                recomputed += 1
+
+            try:
+                rel = str(f.relative_to(ONEDRIVE_ROOT))
+            except ValueError:
+                # Archive not under the expected OneDrive root (relocated, or a
+                # test fixture). Record the absolute path rather than crashing.
+                rel = str(f)
+
+            row = {
+                "filename": f.name,
+                "path": rel,
+                "md5": checksum,
+                "size_bytes": f.stat().st_size,
+                "gpp_no": prev.get("gpp_no") or gpp_no if prev else gpp_no,
+                "clean_present": 1 if gpp_no in clean_ids else 0,
+            }
+            if prev is not None:
+                # Carry curation forward untouched.
+                for col in CURATED_COLUMNS:
+                    row[col] = prev.get(col, "")
+            else:
+                # Genuinely new pot: no curation exists yet.
+                added += 1
+                row["profile_present"] = 0
+                row["metadata_present"] = 1 if gpp_no in metadata_ids else 0
+                row["mask_status"] = ""
+                row["mask_date"] = ""
+            entries.append(row)
+
+    seen = {e["filename"] for e in entries}
+    orphaned = [r for n, r in existing.items() if n not in seen]
+
+    # Rows whose file is gone are kept, not silently deleted. Losing a file is a
+    # fact to investigate (see validate_originals.py section B), not a reason to
+    # discard its curation.
+    entries.extend(orphaned)
+    entries.extend(fileless)
+
     with open(manifest_path, "w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(
-            f, fieldnames=["filename", "path", "md5", "size_bytes",
-                           "profile_present", "metadata_present", "clean_present"]
-        )
+        writer = csv.DictWriter(f, fieldnames=MANIFEST_COLUMNS, extrasaction="ignore")
         writer.writeheader()
-        writer.writerows(entries)
-    print(f"  Manifest written: {manifest_path} ({len(entries)} files, {recomputed} checksummed, {reused} reused)")
+        for e in entries:
+            writer.writerow({c: e.get(c, "") for c in MANIFEST_COLUMNS})
+
+    print(f"  Manifest: {len(entries):,} rows "
+          f"({added:,} new, {reused:,} checksums reused, {recomputed:,} recomputed, "
+          f"{len(orphaned):,} kept with missing file, {len(fileless):,} metadata-only)")
+    print(f"  Written: {manifest_path}")
     return manifest_path
 
 
@@ -253,7 +297,6 @@ def intake(source_folder: Path, source_desc: str) -> None:
         row["original_path"] = rel_path
         row["date_accessioned"] = today
         row["source"] = source_desc
-        row["metadata_complete"] = "False"
 
         registered += 1
 
