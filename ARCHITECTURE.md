@@ -122,10 +122,14 @@ GlobalPotProject/                     ← GitHub repo root
 |---|---|
 | **Authoritative copy** | GDrive `My Drive/GPP profiling staging/all_profiles_<DDMMYY>.parquet` |
 | **Local mirror** | `main_data/all_profiles_<DDMMYY>.parquet` — gitignored, byte-identical |
-| Current build | `all_profiles_280726.parquet` |
-| Contents | 107,395 pots × 250 points = 26,848,750 rows |
+| Current build | `all_profiles_280726b.parquet` |
+| Contents | 107,335 pots × 250 points = 26,833,750 rows |
 | Schema | `gpp_no`, `x`, `y`, `point_order` |
-| Size | 360.6 MiB |
+| Size | 360.3 MiB |
+
+Two builds were cut on 28 July. `280726b` supersedes `280726`, which removed 82 bad
+amphora profiles; `b` removes a further 60 bad hydria profiles. Same-day rebuilds need a
+suffix because the stamp is only DDMMYY and builds are never overwritten.
 
 ### Two copies, one authority
 
@@ -159,8 +163,8 @@ dated file, so any analysis can name the exact build it used.
 ### The consistency rule
 
 The canonical parquet must contain **exactly** the set of pots with `profile_present = 1`
-in `main_data/originals_manifest.csv` — no more, no fewer. Verified 2026-07-28: both sides
-107,395, sets identical.
+in `main_data/originals_manifest.csv` — no more, no fewer. Verified 2026-07-28 after the
+hydria QC round: both sides 107,335, sets identical, on the GDrive copy and the local mirror.
 
 When profiles are QC'd out, three things must change together, or the store drifts:
 
@@ -170,6 +174,45 @@ When profiles are QC'd out, three things must change together, or the store drif
 
 Failing to do step 2 is what left 82 known-bad amphora profiles inside the canonical store
 between 27 and 28 July.
+
+**Applied round 2 — hydria, 2026-07-28.** 1,170 profiled Attic/Italiote hydriai were reviewed
+pot-by-pot as photograph + extracted profile side by side; **60 (5.1 %) were condemned**, all
+`no_mask (legacy)`, 57 `bapd` + 3 `amph`. Failure mode was overwhelmingly **angled or top-down
+photography** — the mouth reads as an ellipse and the rim is extracted wrong — with a few
+chopped lips and bases. All 60 were set `profile_present=0`, `mask_status=bad_pot`,
+`mask_date=2026-07-28`, archived to
+`profiling_related/profile_QC/bad_profiles/hydria_qc_bad_profiles_20260728.parquet`, and
+removed via build `280726b`.
+
+Two lessons worth generalising beyond hydriai:
+
+1. **Profile-only review does not catch foreshortened photographs.** A tilted shot yields a
+   plausible-looking outline. Review must show the photograph beside the profile.
+2. **QC at the level of a derived grouping misses most of the bad data.** Reviewing 110
+   consensus *types* surfaced 14 bad ones covering 15 pots; reviewing all 1,170 constituent
+   *pots* surfaced 60, of which only 22 had ever reached a type. The other 38 were invisible
+   to type-level review.
+
+Since these 60 are legacy-pipeline profiles of the same character as the rest of the ~30,700
+`no_mask (legacy)` corpus, a comparable defect rate should be assumed to persist across it
+until screened.
+
+**Applied round 3 — stamnos, 2026-07-29.** 186 profiled Attic/Italiote stamnoi reviewed the
+same way (photograph + profile side by side); **26 (14.0 %) condemned**, all `no_mask
+(legacy)`, all `bapd`. Set `profile_present=0`, `mask_status=bad_pot`, `mask_date=2026-07-29`,
+archived to `profiling_related/profile_QC/bad_profiles/stamnos_qc_bad_profiles_20260729.parquet`
+(6,500 rows, md5 `b361cfc405db6f486a1b307d0601a02d`), removed via build **`all_profiles_290726.parquet`**
+— 107,309 pots, 26,827,250 rows, md5 `3123460c7f28ecfa15d3efaf312e905a`, local mirror and
+GDrive verified identical, consistency rule re-verified on both (107,309 = 107,309).
+
+One further pot, `bapd_203075`, was a **krater misfiled as a stamnos**. Its profile is sound
+and stays in the store; only `master_metadata.csv` `shape_general` was corrected
+`stamnos → krater`. A misidentification is a metadata error, not a quality flag — the same
+distinction that kept the hydria round's 24 domestic-ware pots out of the manifest.
+
+The 14.0 % stamnos defect rate against the hydria round's 5.1 % is worth noting: the legacy
+defect rate is not uniform across shape classes, so the ~30,700-profile corpus-wide estimate
+should be treated as a floor, not a point estimate.
 
 ### Rebuilding
 
@@ -403,4 +446,4 @@ Each collection uses a short lowercase prefix + source ID:
 
 ---
 
-*Last updated: 2026-07-28 — profile store relocated to GDrive; see `GPP audit 2026-07-28.md`*
+*Last updated: 2026-07-28 — profile store relocated to GDrive; hydria QC round applied (build `280726b`); see `GPP audit 2026-07-28.md`*

@@ -37,6 +37,12 @@ MANIFESTS_DIR = REPO_ROOT / "main_data"
 
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".tif", ".tiff"}
 
+# Sentinels master_metadata.csv uses in place of a value: `na` = unknown,
+# `no_data` = known absent (ARCHITECTURE.md, "Master Metadata CSV"). They are
+# truthy strings, so a bare truth test on original_path reads them as evidence
+# that a pot's image is already registered. It is not.
+UNSET_VALUES = {"", "na", "no_data"}
+
 # Tracking columns intake writes into master_metadata.csv. All of these must
 # already exist in the file's 30-column schema — intake must never invent new
 # columns. (`cleaned_path` and `metadata_complete` were listed here but do not
@@ -86,6 +92,20 @@ def save_metadata(csv_path: Path, rows: list[dict], fieldnames: list[str]) -> No
 # because a contour still existed. `profile_present` is a curated value and is
 # now carried forward by update_manifest, never derived. The canonical profile
 # store also no longer lives in this repo — see ARCHITECTURE.md "Profile Store".
+
+
+def is_registered(row: dict) -> bool:
+    """Has this pot's image already been taken in?
+
+    True only when original_path holds a real path. Every hand-curated legacy
+    row predates the intake pipeline and carries original_path='na', so testing
+    the field for truthiness alone (`if row.get("original_path")`) reports all
+    of them as already registered and skips copying their images without
+    copying anything -- the failure looks exactly like success. That is how
+    amph_so7 came to be reported "already registered" on 2026-07-30 while no
+    file had reached OneDrive.
+    """
+    return str(row.get("original_path", "")).strip().lower() not in UNSET_VALUES
 
 
 def load_metadata_ids(metadata_csv: Path) -> set[str]:
@@ -257,7 +277,7 @@ def intake(source_folder: Path, source_desc: str) -> None:
         dest = ORIGINALS_DIR / img.name
 
         # Skip if already fully registered
-        if gpp_no in metadata_index and metadata_index[gpp_no].get("original_path"):
+        if gpp_no in metadata_index and is_registered(metadata_index[gpp_no]):
             print(f"  SKIP   {img.name} — already registered")
             skipped += 1
             continue
