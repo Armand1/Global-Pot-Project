@@ -22,7 +22,7 @@ This document defines the canonical data management architecture for the Global 
 | Data type | Location | Notes |
 |---|---|---|
 | Original images | Uni OneDrive `/GlobalPotProject/images/originals/` | Immutable |
-| Manually cleaned images | Uni OneDrive `/GlobalPotProject/images/cleaned/` | Primary data, versioned |
+| Manually cleaned images | Uni OneDrive `/GlobalPotProject/images/clean/pots_clean/` | Primary data, versioned |
 | Algorithmic derivatives | Uni OneDrive `/GlobalPotProject/images/derived/` | Disposable, regenerable |
 | Master metadata CSV | GitHub repo `/main_data/master_metadata.csv` | Source of truth |
 | Originals manifest | GitHub repo `/main_data/originals_manifest.csv` | Auto-generated |
@@ -122,14 +122,15 @@ GlobalPotProject/                     ← GitHub repo root
 |---|---|
 | **Authoritative copy** | GDrive `My Drive/GPP profiling staging/all_profiles_<DDMMYY>.parquet` |
 | **Local mirror** | `main_data/all_profiles_<DDMMYY>.parquet` — gitignored, byte-identical |
-| Current build | `all_profiles_280726b.parquet` |
-| Contents | 107,335 pots × 250 points = 26,833,750 rows |
+| Current build | `all_profiles_310726.parquet` |
+| Contents | 108,262 pots × 250 points = 27,065,500 rows |
 | Schema | `gpp_no`, `x`, `y`, `point_order` |
-| Size | 360.3 MiB |
+| Size | 381.1 MB |
+| md5 (both copies) | `ea577eba74a00cb2aed7ad48b489aa37` |
 
-Two builds were cut on 28 July. `280726b` supersedes `280726`, which removed 82 bad
-amphora profiles; `b` removes a further 60 bad hydria profiles. Same-day rebuilds need a
-suffix because the stamp is only DDMMYY and builds are never overwritten.
+Superseded builds live in `paraqets_old/`: `280726`, `280726b` (82 bad amphora, then a
+further 60 bad hydria profiles), `290726` (26 bad stamnos). Same-day rebuilds need a
+letter suffix because the stamp is only DDMMYY and builds are never overwritten.
 
 ### Two copies, one authority
 
@@ -163,8 +164,9 @@ dated file, so any analysis can name the exact build it used.
 ### The consistency rule
 
 The canonical parquet must contain **exactly** the set of pots with `profile_present = 1`
-in `main_data/originals_manifest.csv` — no more, no fewer. Verified 2026-07-28 after the
-hydria QC round: both sides 107,335, sets identical, on the GDrive copy and the local mirror.
+in `main_data/originals_manifest.csv` — no more, no fewer. Verified 2026-07-31 after QC
+round 4: both sides 108,262, sets identical (set equality, not merely equal counts) on the
+GDrive copy and the local mirror.
 
 When profiles are QC'd out, three things must change together, or the store drifts:
 
@@ -213,6 +215,55 @@ distinction that kept the hydria round's 24 domestic-ware pots out of the manife
 The 14.0 % stamnos defect rate against the hydria round's 5.1 % is worth noting: the legacy
 defect rate is not uniform across shape classes, so the ~30,700-profile corpus-wide estimate
 should be treated as a floor, not a point estimate.
+
+**Applied round 4 — this session's own output, 2026-07-31.** The 1,920 profiles produced on
+30–31 July were reviewed as composites (photograph + extracted profile side by side). Two
+distinct problems surfaced, and they are worth keeping apart.
+
+*737 pots were never vetted at all.* They carried `mask_status=keep` with a **blank
+`mask_date`** — and every undated keep in the corpus was in this batch. Neither review script
+can produce that combination: both stamp the date whenever they write a decision. They were
+already keep-and-undated at the earliest commit containing the manifest, so something set them
+to `keep` by default rather than by decision, before the current tooling existed. They include
+publication plate scans (`bapd_1010962` is a 2×3 grid of six bucchero oinochoai, complete with
+figure captions). All 737 were un-flagged, their CSVs and composites deleted, and they await
+mask review. **Lesson: `mask_status=keep` is not by itself evidence of review — check that
+`mask_date` is populated.**
+
+*Of the 1,183 genuinely vetted profiles, 230 (19.4 %) were rejected.* The rate is strongly
+collection-dependent, and the amphora collection is nearly clean:
+
+| | | | |
+|---|---|---|---|
+| `amph_` | 1/92 — 1.1 % | `va_` | 11/44 — 25.0 % |
+| `louvre_` | 1/20 — 5.0 % | `met_` | 21/66 — 31.8 % |
+| `bapd_` | 83/589 — 14.1 % | `bj_` | 26/75 — 34.7 % |
+| `bm_` | 16/102 — 15.7 % | `tp_` | 71/195 — 36.4 % |
+
+By cohort: 13.6 % of pots reviewed on 2026-07-30 versus 40.2 % of those carrying April
+`mask_date`s. **Mask review and profile review are different tests** — a correct silhouette
+still profiles badly on a foreshortened photograph or an asymmetric vessel — so the 13.6 % is
+largely profiling failure downstream of good masks, not missed mask defects.
+
+Worth testing for `tp_`/`bj_` at ~35 %: segmentation 2.0 routes every collection through
+DeepLabV3+, whereas the older pipeline sent those two through rembg, which handled their
+white-background museum photography well. `seg_method` in `segmentation_status_retrained.csv`
+would settle it.
+
+All 230 were set `mask_status=''` (returned to segmentation, not condemned), `profile_present=0`,
+their CSVs deleted, contours archived to
+`profiling_related/profile_QC/bad_profiles/badprofile_qc_bad_profiles_20260731.parquet`
+(57,500 rows, md5 `8a3a849a9ba5b499d36b2305fc1b66f4`). `mask_date` was **set to the decision
+date rather than blanked** — precisely because the 737 above show that a blank date makes
+"never reviewed" indistinguishable from "reviewed and rejected".
+
+Two pipeline bugs were fixed the same day. `render_composite` called `ax2.invert_yaxis()` on
+the belief that profile `y` increases downward; it increases from foot (`y_min`) to mouth
+(`y_max`), verified against masks on 25 of 25 discriminating pots in both `profiles_oriented/`
+and `profiles_clean/`. Every composite was therefore drawn upside down, though the underlying
+data were correct and consistent with the whole corpus. **Still outstanding:**
+`find_base_segment` looks for the base at largest `y`, which is the mouth — so the red
+diagnostic line and every stored `base_slope_deg` describe the *mouth*, not the base.
 
 ### Rebuilding
 
@@ -321,7 +372,7 @@ A manifest is a CSV listing every file in a given folder on OneDrive, with check
 | Filtered | `images/derived/filtered/` | Yes — via pipeline script |
 | Segmented | `images/derived/segmented/` | Yes — via segmentation pipeline |
 | Profiled | `images/derived/profiled/` | Yes — via profiling pipeline |
-| Manually cleaned | `images/cleaned/` | **No — primary data** |
+| Manually cleaned | `images/clean/pots_clean/` | **No — primary data** |
 
 ---
 
@@ -446,4 +497,4 @@ Each collection uses a short lowercase prefix + source ID:
 
 ---
 
-*Last updated: 2026-07-28 — profile store relocated to GDrive; hydria QC round applied (build `280726b`); see `GPP audit 2026-07-28.md`*
+*Last updated: 2026-07-31 — QC round 4 applied; canonical build `all_profiles_310726.parquet`; see `GPP audit 2026-07-28.md`*
