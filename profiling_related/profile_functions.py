@@ -878,7 +878,12 @@ def render_composite(orig_path, raw_x, raw_y, final_x, final_y,
     margin = 0.3
     ax2.set_xlim(-1.5 - margin, 1.5 + margin)
     ax2.set_ylim(-1.5 - margin, 1.5 + margin)
-    ax2.invert_yaxis()  # so base is at bottom, mouth at top
+    # No invert_yaxis here. Profile y increases from foot (y_min) to mouth
+    # (y_max) -- verified 2026-07-31 against masks on both this pipeline's
+    # output and profiles_clean/, 25 of 25 discriminating pots -- which is
+    # already matplotlib's natural direction. Inverting it drew every pot
+    # upside down. The left panel is unaffected: it is in pixel coordinates
+    # over imshow, whose origin is top-left.
 
     title_text = 'profile'
     if show_base_diagnostic:
