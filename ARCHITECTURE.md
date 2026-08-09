@@ -122,11 +122,51 @@ GlobalPotProject/                     ← GitHub repo root
 |---|---|
 | **Authoritative copy** | GDrive `My Drive/GPP profiling staging/all_profiles_<DDMMYY>.parquet` |
 | **Local mirror** | `main_data/all_profiles_<DDMMYY>.parquet` — gitignored, byte-identical |
-| Current build | `all_profiles_310726.parquet` |
-| Contents | 108,262 pots × 250 points = 27,065,500 rows |
+| **Current build** | **`all_profiles_090826b.parquet`** |
+| Contents | 108,368 pots × 250 points = 27,092,000 rows |
 | Schema | `gpp_no`, `x`, `y`, `point_order` |
-| Size | 381.1 MB |
-| md5 (both copies) | `ea577eba74a00cb2aed7ad48b489aa37` |
+| Size | 381.5 MB |
+| md5 (local) | `2e3157203920109c4bd31043a4636ffc` |
+| Previous build | `all_profiles_310726.parquet` — 108,262 pots, md5 `ea577eba74a00cb2aed7ad48b489aa37`, still in `main_data/` |
+
+> **⚠️ 13 scripts still hard-code `all_profiles_310726.parquet`** and will therefore read
+> the superseded store, which still contains the 65 swept profiles. This is DELIBERATE
+> for now: repointing them would silently change the output of anything already recorded.
+> **Repoint at the ground-up rebuild**, in one pass, so every result rests on one basis.
+> The files: `build_pooled_cells.py`, `build_type_karchers.py`,
+> `build_type_karcher_profiles_250.py`, `bronze_age_probe.py`,
+> `neck_belly_shoulder_test.py`, `neck_belly_classifier.py`, `make_composites.py`
+> (09_2026_athens_types_V2); `build_athens_cells.py`, `karcher_and_render_athens.py`
+> (09_2026_athens_types); `render_type_images.py` + README (08_2026_greek_italiote_v2);
+> `make_srvf_data_v2.py` (2026_07_three_clade_tree); and this file.
+
+**Build `090826b` — 2026-08-09 review + profiling session.** 108,197 → 108,368
+(+171 net). 120 pots mask-reviewed, 123 previously-rejected pots re-reviewed after the
+requeue described below, and 74 re-profiled. Two pots — `bapd_207387` and `bj_3270_0` —
+were reset to fully unsegmented (mask, overlay, profile, composite, status rows, edit
+history and JSON verdict all removed) after their profiles could not be made good; they
+will re-enter via segmentation. Build `090826` was superseded the same day and moved to
+`paraqets_old/`; the letter suffix is required because the stamp is only DDMMYY.
+
+> **⚠️ Known bug, unfixed: `contour_from_mask` mis-traces masks that touch the image
+> border.** `skimage.measure.find_contours` returns *open* contours for regions running
+> off the frame; the code fills one as if closed, cutting a straight chord across the
+> pot. `bapd_207387` yielded **17 open fragments** and lost the right half of its mouth,
+> which symmetrisation then averaged into a sloping stump. The mask, overlay and review
+> were all correct — **no amount of mask review can catch this**, and `n_width_extrema`
+> reads *healthier* for a chord than for a real rim, so QC misses it too. Padding the
+> binary mask with one pixel of background before `find_contours` collapses the 17
+> fragments to a single closed contour and restores the mouth. **Fix this and count how
+> many profiled pots have border-touching masks before trusting mouth morphology.**
+
+**Build `080826` — bad_pot sweep (2026-08-08).** 65 pots carried `mask_status='bad_pot'`
+while their profiles remained in the store; `profile_present` was 1 on 64 of them. The
+profiles were archived to
+`profiling_related/profile_QC/bad_profiles/badpot_sweep_20260808.parquet` (16,250 rows),
+removed from the store, and `profile_present` set to 0. **The manifest and the parquet
+now agree exactly** — every `profile_present=1` is in the store and every 0 is not, with
+no `bad_pot`, `corrupt_original` or `reject_mask` profile remaining. One `fix_pot`
+(`bapd_9008404`) was left in deliberately: that verdict is about the mask, not the pot.
 
 Superseded builds live in `paraqets_old/`: `280726`, `280726b` (82 bad amphora, then a
 further 60 bad hydria profiles), `290726` (26 bad stamnos). Same-day rebuilds need a
@@ -291,6 +331,64 @@ The build refuses to proceed if:
 
 ---
 
+## Requeuing a pot — mask_status lives in TWO places
+
+> **⚠️ Clearing `mask_status` in the manifest does NOT requeue a pot.** It neither
+> reopens review nor survives the next sync. This cost a full day on 2026-08-09.
+
+`mask_status` has a second home, and it is the durable one:
+
+| | |
+|---|---|
+| `main_data/originals_manifest.csv` | the documented authority (see Division of authority) |
+| `<seg_output>/mask_review_retrained.json` | **append-only, and authoritative in practice** |
+
+The JSON blocks re-review **twice** in `review_masks_SAM_retrained.py` —
+`load_batch()` drops any pot already in `DECISIONS`, and `build_full_index()`
+skips `mask_date >= 2026-04-16` — and then writes *back*: `approve_to_manifest()`
+replays **every** entry in the JSON over the manifest with today's date, not just
+the current session's verdicts.
+
+**A requeue is three changes that must happen together:**
+
+1. manifest — `mask_status=''` **and** `mask_date=''`. Blank+blank means "needs
+   work". Any date, including the correct historical one, hides the pot from review.
+2. JSON — **delete the entry**. Otherwise review will never offer the pot again,
+   and the next sync restores the stale verdict.
+3. mask file — delete it **only if the mask itself is wrong**. The mask *file* is
+   what `segmentation_2.0.ipynb` checks to decide what to segment; deleting it is
+   how a pot re-enters segmentation rather than just review.
+
+**Use the script, not hand edits:**
+
+```bash
+# dry run first — always
+python3 segmentation_related/requeue_pots.py --ids-file bad.csv --reason "..."
+
+# apply; --resegment deletes masks, --drop-profile deletes profile CSV + composite
+python3 segmentation_related/requeue_pots.py --ids-file bad.csv --reason "..." \
+    --resegment --drop-profile --apply
+```
+
+It backs up the manifest and the JSON, verifies both afterwards, and appends to
+`logs/requeue_log.csv`. Push the manifest to Drive afterwards so Colab reads the
+same state.
+
+**What went wrong on 2026-08-09.** Commit `fc3539b` (2026-07-31) cleared 230 pots
+in the manifest to requeue them and did not touch the JSON. Today's segmentation
+correctly re-made their masks — the mask files had been deleted — but the sync
+replayed the stale `keep` onto **209** of them, `197` landed in the profiling
+queue (`keep` + unprofiled), and were profiled from masks nobody had re-reviewed.
+Of 221 composites reviewed, **122 of 122 rejects were resurrected pots and none
+came from new work**; the apparent "80 % of today's DeepLab output is bad" was an
+artefact of this, not a model problem. `mask_date` was also overwritten to
+2026-08-09 on 5,197 rows, destroying the audit trail.
+
+`fc3539b` fixed three real blockers and still failed, because all three were
+manifest-side. **When a requeue does not take, read the JSON.**
+
+---
+
 ## Master Metadata CSV
 
 The file `main_data/master_metadata.csv` is the source of truth **for descriptive metadata**
@@ -312,6 +410,7 @@ See "Division of authority" below — conflating the two caused real errors befo
 | `shape_general` / `shape_specific`, `material`, `technique`, `ware` | |
 | `original_filename` | ⚠️ **Provenance, not current location** — the name the file arrived with. 33,685 rows are `na`; 2,506 hold the *source* name (e.g. `pot_number9011543.0_url.img_3.jpg` for what is now `bapd_9011543.jpg`) |
 | `original_path` | ⚠️ **Provenance, not current location** — 47,512 rows still point at `originals_staging/…`, 39,269 are `na`, and only 44,778 agree with the manifest (and then only case-insensitively — this file is lowercased, the manifest is not) |
+| `source_register` | `photo` \| `drawing` — added 2026-08-09. Blank for all 131,690 pre-Lefkandi rows, which are photographs by construction. Set only where the corpus contains a **drawn** outline (ink profile from an excavation monograph). Drawn and photographed silhouettes must not be pooled until the register offset is measured — `lef_66-p201_*` and `lef_66-p301_*` are the same vessel in both registers and exist for exactly that calibration |
 | `date_accessioned`, `source`, `notes` | |
 
 Conventions: `na` = unknown, `no_data` = known to be absent. Read with
@@ -416,13 +515,34 @@ Each subproject should:
 
 | `mask_status` | Count | Meaning |
 |---|---|---|
-| `keep` | 24,029 | Vetted mask, eligible for profiling |
-| `no_mask (legacy)` | 31,708 | Profiled by old pipeline; no mask on OneDrive |
-| `exclude` | 14,336 | Not a suitable pot (multi-view, fragment, etc.) |
-| `bad_pot` | 1,708 | Pot unsuitable for profiling |
-| `fix_pot` | 259 | Needs manual mask correction |
+| `keep` | 77,504 | Vetted mask, eligible for profiling |
+| `no_mask (legacy)` | 30,692 | Profiled by old pipeline; no mask on OneDrive |
+| `exclude` | 14,289 | **NOT a quality verdict — see below** |
+| `bad_pot` | 1,887 | Pot unsuitable for profiling (a verdict on the VESSEL) |
+| `fix_pot` | 264 | Needs manual mask correction (a verdict on the MASK) |
+| `corrupt_original` | 28 | Image file unreadable (a verdict on the FILE) |
 | `reject_mask` | 7 | Mask failed review |
-| *(blank)* | 59,516 | Not yet segmented, or cleared for resegmentation |
+| *(blank)* | 6,892 | Not yet segmented, or cleared for resegmentation |
+
+*(counts 2026-08-08)*
+
+> **⚠️ `exclude` DOES NOT MEAN "not a suitable pot".** This table previously said so and
+> the gloss is wrong. `mark_exclude_from_sample.py` sets `exclude` purely from
+> `sample == 0` in `analysis_related/greek_profiling_sample.csv` — a **stratified
+> down-sampling frame** (region × shape × century). Those pots were never looked at by
+> anyone. On 2026-08-08 all 3,955 excluded Attic amphora-family pots outside the Athens
+> V2 QC traced to that frame; none was a quality judgement.
+>
+> **Much of what the frame deferred was deliberate de-duplication.** `amph_N` and
+> `bapd_N` are the same vase (the suffix is the BAPD vase number). Of the excluded Attic
+> amphora-family pots, **~70 % have an already-profiled duplicate partner**, so the
+> recoverable material is ~1,120, not ~4,000. Duplicate pairs are now recorded in
+> `master_metadata` (`duplicate`, `duplicate_gpp`, `duplicate_role`; 8,053 records).
+>
+> **Selecting on `profile_present == 0` picks the UNPROFILED HALF of a duplicate pair.**
+> Always check for a profiled partner — and confirm with the accession number — before
+> treating an unprofiled pot as new material. The segmentation queue check is
+> `profile_present == 0 AND mask_status blank AND duplicate_role != 'discard'`.
 
 ### Profiling and QC (completed 2026-05-07)
 
@@ -472,6 +592,29 @@ These have masks on OneDrive (from a previous pipeline run) but were identified 
 
 The profiling script (`run_profiling_oriented.py`) now skips pots with `profile_present=1`, so rerunning after new segmentation will only process new pots.
 
+### Accession session 2026-08-09 — Lefkandi (+17)
+
+17 records / **15 distinct vessels** from Evely 2006, *Lefkandi IV* — 12 photographs
+and 5 ink profile drawings of LH IIIC amphorae (11) and hydriae (4) from the Xeropolis
+settlement. `master_metadata.csv` 131,690 → 131,707 rows; manifest 131,563 → 131,580.
+
+Why it matters: **all 17 are dated to a 20–40 year window** (LH IIIC sub-phases
+1a 1190–1150, 1b 1150–1130, 2a 1130–1100, 3 1090–1065), against 50 yr for the rest of
+the Bronze Age set and 200 yr for Attic Geometric. This is the best-calibrated material
+in the corpus.
+
+Two gotchas, both now closed:
+- **`p_number` is not unique** — `P1` is five different pots. The excavation inventory
+  (`YY/PNNN`, e.g. `65/P185` vs `66/P185`) is the only key, and these IDs are prefixes
+  of one another (`69/P9` matches inside `69/P92`), so lookups must be exact-match.
+  `accession_number` holds the inventory; `gpp_no` is `lef_<inventory>_<register>`.
+- **`source_register`** (new column) distinguishes the drawings. `66/P201` and `66/P301`
+  appear in both registers, flagged `duplicate_role` keep (photo) / discard (drawing).
+
+Sub-phase map, complete as of 2026-08-09: **1a 1190–1150 · 1b 1150–1130 · 2a 1130–1100 ·
+2b 1100–1090 · 3 1090–1065**. 2b closes the only gap and is the narrowest window at
+10 yr; no pot currently carries it. All 17 are unsegmented (`mask_status` blank).
+
 ### Accession session 2026-05-01 (+67.6%)
 
 Four collections accessioned in a single session, growing `master_metadata.csv` from **78,592 → 131,687 rows** (+53,095):
@@ -493,8 +636,24 @@ Each collection uses a short lowercase prefix + source ID:
 | Rijksmuseum | `rj_ak-mak-617_0.jpg` |
 | Tokyo National Museum | `nmj_g-76_0.jpg` |
 | National Museum of Korea | `nmk_100016.jpg` |
+| Lefkandi | `lef_66-p201_photo.jpg`, `lef_66-p201_drawing.jpg` |
 | Legacy (amphora, BAPD, ...) | `amph_1000024.jpg`, `tp_43037_1.jpg`, ... |
+
+The filename stem **equals `gpp_no`** for every one of the 130,755 manifest rows that
+carry a file. Mint `gpp_no` first, then name the image from it — never the reverse.
 
 ---
 
-*Last updated: 2026-07-31 — QC round 4 applied; canonical build `all_profiles_310726.parquet`; see `GPP audit 2026-07-28.md`*
+*Last updated: 2026-08-09 (evening) — review/profiling session: canonical build is now
+`all_profiles_090826b.parquet` (108,368 pots). New `segmentation_related/requeue_pots.py`
+and a new section on requeuing (mask_status lives in TWO places). Known unfixed bug in
+`contour_from_mask` for border-touching masks — see the Profile Store section. Earlier:
+Lefkandi accessioned (17 records, 15 vessels);
+`master_metadata` is now **131,707 rows × 36 columns**, the new column being
+`source_register`. Manifest 131,580 rows. Canonical profile build remains
+`all_profiles_090826b.parquet` (manifest and parquet agree exactly on the profiled set;
+the 17 new rows are unprofiled). Earlier: `duplicate`, `duplicate_gpp`, `duplicate_role`
+(8,053 records) and `handle_position` (565 records); the `exclude` gloss in the
+mask_status table was corrected — it is a sampling flag, not a quality verdict.
+13 scripts still point at `all_profiles_310726.parquet`, to be repointed at the
+ground-up rebuild. See also `GPP audit 2026-07-28.md`.*
